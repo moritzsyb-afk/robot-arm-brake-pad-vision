@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini 335Le 零件正反面与朝向</title>
+  <style>
+    :root { color-scheme: dark; --bg:#10151c; --panel:#19222d; --line:#304255; --blue:#4fb3ff; --green:#42d392; --orange:#ffb454; --red:#ff6b6b; --front:#42d392; --back:#4fb3ff; --unknown:#ffb454; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; }
+    body { margin:0; font-family:system-ui,"Noto Sans SC",sans-serif; background:var(--bg); color:#eef4fa; display:flex; flex-direction:column; overflow:hidden; }
+    header { padding:14px 20px; background:#121b24; border-bottom:1px solid var(--line); display:flex; gap:20px; align-items:center; }
+    header h1 { margin:0; font-size:20px; }
+    #status { font-size:14px; color:#b8c8d8; }
+    main { min-height:0; flex:1; display:grid; grid-template-columns:minmax(620px, 1fr) 390px; gap:14px; padding:14px; overflow:hidden; }
+    main > *, .panel, #stage, #liveStage { min-width:0; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .workspace-panel, .ranking-column { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+    .ranking-column > .panel { min-height:100%; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    button, input, select { border:1px solid #456078; border-radius:6px; background:#213044; color:#f5f8fb; padding:8px 10px; }
+    button { cursor:pointer; font-weight:650; }
+    button:hover { border-color:var(--blue); }
+    button.primary { background:#1169a8; }
+    button.good { background:#14764f; }
+    button.warn { background:#8a5b13; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    label { display:block; color:#c8d4df; font-size:13px; margin:8px 0 4px; }
+    input, select { width:100%; }
+    .camera-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; }
+    .camera-view { min-width:0; overflow:hidden; }
+    .view-title { display:flex; justify-content:space-between; align-items:center; min-height:26px; color:#b8c8d8; font-size:13px; }
+    #stage, #liveStage { position:relative; width:100%; aspect-ratio:1280 / 800; background:#080b0e; overflow:auto; overscroll-behavior:contain; border-radius:8px; contain:layout paint; }
+    #canvas { cursor:crosshair; display:block; width:100%; height:auto; margin:0 auto; max-width:none; max-height:none; }
+    #liveImage { display:block; margin:0 auto; max-width:none; max-height:none; }
+    #zoomState { display:inline-flex; align-items:center; min-width:72px; padding:0 4px; color:#b8c8d8; font-size:13px; }
+    .hint { font-size:13px; color:#aebdca; line-height:1.55; }
+    .steps { margin:0; padding-left:20px; line-height:1.65; font-size:13px; }
+    h2 { font-size:16px; margin:4px 0 10px; }
+    h3 { font-size:14px; margin:14px 0 6px; color:#d9e8f6; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .lower-workspace { display:grid; grid-template-columns:minmax(300px,1fr) minmax(420px,1fr); gap:12px; margin-top:12px; align-items:start; }
+    .enrollment-column { display:grid; gap:12px; min-width:0; }
+    .management-buttons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .management-buttons button { width:100%; min-height:44px; padding:8px; border-color:#315d85; background:#173a5e; font-size:14px; line-height:1.4; text-align:center; white-space:normal; }
+    .management-buttons button:hover { background:#214d78; border-color:#4f83ad; }
+    .subpanel { min-width:0; padding:12px; border:1px solid var(--line); border-radius:9px; background:#141d27; }
+    #recognitionArea { margin:0; }
+    .recognition-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .recognition-title h2 { margin:0; }
+    .recognition-controls { display:grid; grid-template-columns:minmax(0,2fr) minmax(180px,1fr); gap:12px; align-items:stretch; }
+    .recognition-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+    .recognition-pair { display:grid; align-content:start; gap:2px; }
+    .recognition-action { display:grid; grid-template-rows:auto auto auto; align-content:start; gap:1px; min-height:0; }
+    .replay-option { display:flex; align-items:center; gap:6px; margin:8px 0 4px; white-space:nowrap; }
+    .replay-option input { width:auto; flex:0 0 auto; margin:0; }
+    .recipe-select-button { width:100%; }
+    .selected-recipe-name { float:right; max-width:58%; overflow:hidden; color:#9dd8ff; text-overflow:ellipsis; white-space:nowrap; }
+    .limit-picker { position:relative; }
+    #maxResults { cursor:pointer; background:#213044; }
+    .limit-menu[hidden] { display:none; }
+    .limit-menu { position:absolute; z-index:15; top:calc(100% + 4px); left:0; right:0; display:grid; grid-template-rows:repeat(10,32px); overflow:hidden; padding:4px; border:1px solid #60758a; border-radius:7px; background:#121b24; box-shadow:0 10px 28px #000b; }
+    .limit-option { width:100%; height:32px; margin:0; padding:3px 9px; border:0; border-radius:4px; background:transparent; text-align:left; font-size:14px; }
+    .limit-option:hover, .limit-option.selected { background:#31506c; border:0; }
+    #results { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px; margin-top:8px; }
+    .metric { width:100%; min-width:0; text-align:left; background:#111922; border:1px solid #2a3b4c; border-left-width:5px; border-radius:7px; padding:9px 10px; margin:0; font-size:13px; font-weight:400; line-height:1.5; }
+    .metric:hover { background:#172431; }
+    .metric.side-front { border-left-color:var(--front); }
+    .metric.side-back { border-left-color:var(--back); }
+    .metric.side-unknown { border-left-color:var(--unknown); }
+    .metric.selected { outline:3px solid #fff; outline-offset:1px; background:#243548; }
+    .result-main { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:750; }
+    .side-front .result-side { color:var(--front); }
+    .side-back .result-side { color:var(--back); }
+    .side-unknown .result-side { color:var(--unknown); }
+    .result-legend { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:#b8c8d8; }
+    .legend-dot { display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:50%; }
+    .ranking-rule { margin:-2px 0 12px; }
+    .ranking-list { display:grid; gap:10px; }
+    .rank-card { padding:12px; border-radius:9px; color:#06130c; cursor:pointer; box-shadow:0 1px 0 #0005; }
+    .rank-card.first { background:#f2c94c; }
+    .rank-card.other { background:#39b86f; }
+    .rank-card.selected { outline:3px solid #ff8a24; outline-offset:1px; }
+    .rank-title { display:flex; justify-content:space-between; gap:8px; font-weight:850; font-size:16px; }
+    .rank-object { margin-top:7px; font-weight:750; overflow-wrap:anywhere; }
+    .rank-detail { margin-top:6px; white-space:pre-line; line-height:1.5; font-variant-numeric:tabular-nums; }
+    .robot-coordinate-result { margin-top:7px; padding:10px 12px; border:1px solid #466985; border-radius:8px; background:#11283b; color:#dceeff; font-size:14px; line-height:1.55; font-variant-numeric:tabular-nums; }
+    .error { color:var(--red); white-space:pre-wrap; }
+    .ok { color:var(--green); }
+    .compact-actions { display:flex; gap:7px; margin-top:8px; }
+    .compact-actions button { flex:1; }
+    .sample-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:8px; max-height:360px; overflow:auto; }
+    .sample-card { border:1px solid #3b5369; border-radius:7px; padding:5px; background:#111922; min-width:0; }
+    .sample-card.inactive { border-color:#7c4e57; opacity:.68; }
+    .sample-card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px; display:block; cursor:pointer; }
+    .sample-card small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:4px 0; color:#becddd; }
+    .sample-card button { width:100%; padding:5px 3px; font-size:12px; }
+    .modal[hidden] { display:none; }
+    .modal { position:fixed; inset:0; z-index:30; display:grid; place-items:center; padding:24px; background:#000b; }
+    .modal-dialog { width:min(680px,100%); max-height:min(82vh,820px); overflow-y:auto; overscroll-behavior:contain; background:var(--panel); border:1px solid #456078; border-radius:12px; padding:16px; box-shadow:0 18px 60px #000b; }
+    .recipe-selection-dialog { width:min(1080px,96vw); }
+    .recipe-choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .recipe-choice-card { width:100%; min-height:288px; padding:12px; border:1px solid #456078; background:#111b25; text-align:left; }
+    .recipe-choice-card:hover { background:#192a39; }
+    .recipe-choice-card.selected { border-color:var(--blue); outline:2px solid var(--blue); }
+    .recipe-choice-name { display:flex; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:17px; }
+    .recipe-preview-pair { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .recipe-preview-pair figure { margin:0; min-width:0; }
+    .recipe-preview-pair img, .recipe-preview-missing { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; border-radius:6px; background:#080b0e; }
+    .recipe-preview-missing { display:grid; place-items:center; color:#8395a6; }
+    .recipe-preview-pair figcaption { margin-top:5px; color:#b8c8d8; text-align:center; font-size:13px; }
+    .robot-transform-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .modal-head-actions { display:flex; align-items:center; gap:9px; }
+    #recipeSort { width:190px; }
+    .rename-recipe-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:8px; }
+    .robot-sim-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 8px; color:#c8d4df; font-size:13px; }
+    #robotSimMode { width:210px; }
+    #robotTransformCanvas { display:block; width:100%; aspect-ratio:16/9; border:1px solid #40566b; border-radius:8px; background:#0b1118; cursor:grab; touch-action:none; user-select:none; }
+    #robotTransformCanvas.dragging { cursor:grabbing; }
+    #robotTransformCanvas.panning { cursor:move; }
+    #robotTransformCanvas.orbiting { cursor:grabbing; }
+    .robot-sim-legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:7px; color:#9fb0bf; font-size:12px; }
+    .sim-axis { font-weight:750; }
+    .sim-axis.x { color:#ff6b6b; } .sim-axis.y { color:#42d392; } .sim-axis.z { color:#4fb3ff; }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .modal-head h2 { margin:0; }
+    .modal-close { width:auto; min-width:72px; }
+    #busy { display:none; position:fixed; inset:0; background:#000a; z-index:50; align-items:center; justify-content:center; font-size:22px; }
+    code { color:#9dd8ff; }
+    @media (min-width:1051px) and (max-width:1220px) { .lower-workspace { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:1050px) { main { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,2fr) minmax(240px,1fr); } }
+    @media (max-width:850px) { .camera-grid, .lower-workspace { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:700px) { main { padding:8px; } .recognition-controls, .recognition-fields, #results { grid-template-columns:minmax(0,1fr); } .modal { padding:10px; } }
+    @media (max-width:450px) { .management-buttons { grid-template-columns:minmax(0,1fr); } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Gemini 335Le 零件正反面与朝向</h1>
+  <div id="status" role="status">正在检查相机……</div>
+</header>
+<main>
+  <section class="panel workspace-panel">
+    <div class="toolbar">
+      <button class="primary" id="captureBtn">抓取同步 RGB-D</button>
+      <button id="liveBtn">重新连接彩色预览</button>
+      <button id="roiBtn">绘制工作区 ROI</button>
+      <button id="partBtn">手动描绘零件轮廓</button>
+      <button id="undoPointBtn">撤销轮廓上一点</button>
+      <button id="arrowBtn">可选：绘制样本对齐箭头</button>
+      <button id="clearBtn">清除绘制</button>
+      <button id="resetZoomBtn" title="恢复左右画面为适合窗口大小">左右缩放复位</button>
+    </div>
+    <div class="camera-grid">
+      <div class="camera-view">
+        <div class="view-title"><span>实时彩色图像</span><span id="liveZoomState">100%</span></div>
+        <div id="liveStage"><img id="liveImage" alt="Gemini 335Le 实时彩色预览"></div>
+      </div>
+      <div class="camera-view">
+        <div class="view-title"><span>定格 RGB-D / 识别结果</span><span id="zoomState">100%</span></div>
+        <div id="stage"><canvas id="canvas" width="1280" height="800"></canvas></div>
+      </div>
+    </div>
+    <div id="drawHint" hidden></div>
+    <div class="lower-workspace">
+      <section id="recognitionArea" class="subpanel">
+        <div class="recognition-title">
+          <h2>识别</h2>
+          <div class="result-legend">
+            <span><i class="legend-dot" style="background:var(--front)"></i>正面</span>
+            <span><i class="legend-dot" style="background:var(--back)"></i>反面</span>
+            <span><i class="legend-dot" style="background:var(--unknown)"></i>拒识</span>
+          </div>
+        </div>
+        <div class="recognition-controls">
+          <div class="recognition-fields">
+            <div class="recognition-pair">
+              <div><label>选择完整配方 <span id="selectedRecipeName" class="selected-recipe-name"></span></label><input id="recipeSelect" type="hidden"><button id="recipeSelectBtn" class="primary recipe-select-button" type="button">选择配方</button></div>
+              <div><label>最低匹配分</label><input id="minScore" type="number" value="0.3" min="0" max="1" step="0.01"></div>
+            </div>
+            <div class="recognition-pair">
+              <div><label>识别所用空场/ROI</label><select id="sceneConfigSelect"></select></div>
+              <div><label>最小正反分差</label><input id="minMargin" type="number" value="0.005" min="0" max="1" step="0.001"></div>
+            </div>
+          </div>
+          <div class="recognition-action">
+            <div><label>最大识别数量</label><div id="maxResultsPicker" class="limit-picker"><input id="maxResults" type="text" inputmode="numeric" value="20" readonly role="combobox" aria-expanded="false" aria-controls="maxResultsMenu"><div id="maxResultsMenu" class="limit-menu" role="listbox" hidden></div></div></div>
+            <label class="replay-option"><input id="reuseCapture" type="checkbox" autocomplete="off"> 仅下一次识别右侧定格帧</label>
+            <button class="primary" id="detectBtn">识别正反面与角度</button>
+          </div>
+        </div>
+        <div id="results"></div>
+      </section>
+
+      <div class="enrollment-column">
+        <div class="management-buttons">
+          <button id="openSceneSettingsBtn">背景与ROI设置</button>
+          <button id="openRecipeManagerBtn">配方与样本管理</button>
+          <button id="openRobotTransformBtn">坐标转换设置</button>
+        </div>
+        <section class="subpanel">
+          <h2>配方建立</h2>
+          <label>新配方名</label><input id="recipeName" placeholder="例如：刹车片A">
+          <div class="row">
+            <div><label>当前示教面</label><select id="side"><option value="front">正面 front</option><option value="back">反面 back</option></select></div>
+            <div><label>旋转对称阶数</label><select id="symmetry"><option value="1">无对称（360°）</option><option value="2">180° 对称</option><option value="4">90° 对称</option><option value="3">120° 对称</option><option value="6">60° 对称</option></select></div>
+          </div>
+          <button class="good" id="enrollBtn" style="width:100%;margin-top:9px">保存当前面的特征配方</button>
+          <label><input id="appendSample" type="checkbox" style="width:auto" checked> 追加为同面的稳定性样本（推荐每面 2～3 个不同实物）</label>
+        </section>
+        <div id="message" role="status" class="hint"></div>
+        <div id="robotCoordinateResult" class="robot-coordinate-result" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="ranking-column">
+    <section id="rankingPanel" class="panel">
+      <h2>物体排序</h2>
+      <p class="hint ranking-rule">先按最小 Z 起算的 8 mm 窗口分层，再按层级和匹配分排序。</p>
+      <div id="rankingList" class="ranking-list"><p class="hint">尚无识别结果。</p></div>
+    </section>
+  </aside>
+</main>
+
+<div id="sceneSettingsModal" class="modal" hidden>
+  <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sceneSettingsTitle">
+    <div class="modal-head"><h2 id="sceneSettingsTitle">背景与ROI设置</h2><button class="modal-close" data-close-modal>关闭</button></div>
+    <ol class="steps"><li>移走工作区所有零件，抓图。</li><li>绘制可用工作区 ROI。</li><li>保存空场背景。</li></ol>
+    <div class="row">
+      <div><label>最小前景高度/mm</label><input id="minHeight" type="number" value="4" min="0.5" step="0.5"></div>
+      <div><label>最大前景高度/mm</label><input id="maxHeight" type="number" value="250" min="1" step="1"></div>
+    </div>
+    <label>配置名称（必填）</label><input id="sceneConfigName" placeholder="例如：蓝框">
+    <button class="warn" id="backgroundBtn" style="width:100%;margin-top:9px">保存空场背景与 ROI</button>
+    <div id="sceneActionState" class="hint"></div>
+    <h3>已保存的空场与 ROI</h3>
+    <select id="sceneConfigManageSelect"></select>
+    <div class="compact-actions"><button id="activateSceneConfigBtn">设为当前配置</button><button class="warn" id="deleteSceneConfigBtn">删除所选配置</button></div>
+    <div id="sceneState" class="hint"></div>
+  </section>
+</div>
+
+<div id="recipeManagerModal" class="modal" hidden>
+  <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recipeManagerTitle">
+    <div class="modal-head"><h2 id="recipeManagerTitle">配方与样本管理</h2><button class="modal-close" data-close-modal>关闭</button></div>
+    <label>选择配方</label><select id="recipeManageSelect"></select>
+    <label>重命名所选配方</label>
+    <div class="rename-recipe-row"><input id="renameRecipeName" maxlength="64" placeholder="输入新的配方名称"><button id="renameRecipeBtn">重命名</button></div>
+    <div class="compact-actions"><button class="warn" id="deleteRecipeBtn">删除配方</button></div>
+    <label>已删除配方（可恢复）</label><select id="deletedRecipeSelect"></select>
+    <button id="restoreRecipeBtn" style="width:100%;margin-top:8px">恢复所选配方</button>
+    <h3 id="sampleHistoryTitle">样本历史</h3>
+    <div id="sampleHistory" class="sample-grid"></div>
+  </section>
+</div>
+
+<div id="recipeSelectionModal" class="modal" hidden>
+  <section class="modal-dialog recipe-selection-dialog" role="dialog" aria-modal="true" aria-labelledby="recipeSelectionTitle">
+    <div class="modal-head"><h2 id="recipeSelectionTitle">选择配方</h2><div class="modal-head-actions"><select id="recipeSort" aria-label="配方排序方式"><option value="name_asc">首字母正序</option><option value="name_desc">首字母逆序</option><option value="updated_desc">更新时间从新到旧</option><option value="updated_asc">更新时间从旧到新</option></select><button class="modal-close" data-close-modal>关闭</button></div></div>
+    <div id="recipeChoiceGrid" class="recipe-choice-grid"></div>
+    <div id="recipeSelectionState" class="hint"></div>
+  </section>
+</div>
+
+<div id="robotTransformModal" class="modal" hidden>
+  <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="robotTransformTitle">
+    <div class="modal-head"><h2 id="robotTransformTitle">坐标转换设置</h2><button class="modal-close" data-close-modal>关闭</button></div>
+    <div class="robot-sim-toolbar"><span>相机坐标系位姿仿真预览</span><select id="robotSimMode"><option value="translate_xy">拖动相机平移 X / Y</option><option value="translate_z">拖动相机平移 Z</option><option value="rotate_rx">拖动相机旋转 RX</option><option value="rotate_ry">拖动相机旋转 RY</option><option value="rotate_rz">拖动相机旋转 RZ</option></select></div>
+    <canvas id="robotTransformCanvas" width="640" height="360" aria-label="相机与机械臂坐标系三维仿真"></canvas>
+    <div class="robot-sim-legend"><span>相机轴上左键：编辑位姿；空白处左键：旋转视角；滚轮：缩放；中键：平移视角</span><span>机械臂固定在网格：X 向右、Y 向前、Z 向上；相机默认在上方：X 向右、Y 向后、Z 向下</span><span><i class="sim-axis x">X</i> 红</span><span><i class="sim-axis y">Y</i> 绿</span><span><i class="sim-axis z">Z</i> 蓝</span><span>实线为正轴，虚线为负轴；⊙ 朝屏幕外，⊗ 朝屏幕内</span></div>
+    <h3>旋转 / °（依次 RX、RY、RZ）</h3>
+    <div class="robot-transform-grid">
+      <div><label>RX</label><input id="robotRx" type="number" value="180" min="-360" max="360" step="0.1"></div>
+      <div><label>RY</label><input id="robotRy" type="number" value="0" min="-360" max="360" step="0.1"></div>
+      <div><label>RZ</label><input id="robotRz" type="number" value="0" min="-360" max="360" step="0.1"></div>
+    </div>
+    <h3>平移 / mm</h3>
+    <div class="robot-transform-grid">
+      <div><label>X</label><input id="robotTx" type="number" value="0" step="0.1"></div>
+      <div><label>Y</label><input id="robotTy" type="number" value="0" step="0.1"></div>
+      <div><label>Z</label><input id="robotTz" type="number" value="800" step="0.1"></div>
+    </div>
+    <button class="good" id="saveRobotTransformBtn" style="width:100%;margin-top:14px">保存机械臂坐标系位置</button>
+    <div id="robotTransformState" class="hint"></div>
+  </section>
+</div>
+<div id="busy">处理中，请稍候……</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const liveImage = document.getElementById('liveImage');
+const robotTransformCanvas = document.getElementById('robotTransformCanvas');
+const robotSimCtx = robotTransformCanvas.getContext('2d');
+const ROBOT_SIM_DEFAULT_VIEW = robotViewBasisFromYawPitch(-0.55,0.55);
+let robotSimDrag = null, robotSimScale = 0.6, robotSimZoom = 1, robotSimViewX = 0, robotSimViewY = 0, robotSimViewBasis = robotCloneViewBasis(ROBOT_SIM_DEFAULT_VIEW), robotSimCameraHit = null;
+const state = { image:null, captureId:null, mode:null, roi:[], polygon:[], arrow:[], extractedContour:[], previewCaptureId:null, segmentationPreview:null, live:false, liveZoom:1, liveFitWidth:1280, liveFitHeight:800, liveFitInitialized:false, scene:null, sceneConfigs:[], recipes:{}, deletedRecipes:[], robotTransform:null, zoom:1, fitWidth:1280, fitHeight:800, detections:[], selectedDetectionIndex:null, livePrepareTimer:null, livePrepareBusy:false, detectBusy:false, detectSerial:0, lastLiveDetectionCaptureId:null };
+const $ = id => document.getElementById(id);
+const ZOOM_MIN = 0.5, ZOOM_MAX = 8, ZOOM_STEP = 1.2;
+const DETECTION_COLORS = {front:'#42d392', back:'#4fb3ff', unknown:'#ffb454'};
+
+function setBusy(on, text='处理中，请稍候……') { $('busy').textContent=text; $('busy').style.display=on?'flex':'none'; }
+function message(text, isError=false) { $('message').className=isError?'error':'hint ok'; $('message').textContent=text; }
+function openModal(id){const modal=$(id);modal.hidden=false;const close=modal.querySelector('[data-close-modal]');if(close)close.focus();}
+function closeModal(modal){modal.hidden=true;}
+async function api(url, options={}) {
+  const response = await fetch(url, {cache:'no-store',headers:{'Content-Type':'application/json'}, ...options});
+  const responseText=await response.text();
+  let data;try{data=JSON.parse(responseText);}catch(error){throw new Error(`服务返回了浏览器无法解析的 JSON（HTTP ${response.status}）：${error.message}`);}
+  if (!response.ok || data.ok===false) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+function normPoint(event) {
+  const rect=canvas.getBoundingClientRect();
+  return [Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)), Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))];
+}
+function px(point) { return [point[0]*canvas.width, point[1]*canvas.height]; }
+function drawPolygon(points, color, close=true, showPoints=true) {
+  if (!points.length) return;
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=3;
+  ctx.beginPath(); let p=px(points[0]); ctx.moveTo(...p);
+  points.slice(1).forEach(q=>ctx.lineTo(...px(q))); if(close&&points.length>=3)ctx.closePath(); ctx.stroke();
+  if(showPoints)points.forEach(q=>{let r=px(q);ctx.beginPath();ctx.arc(r[0],r[1],5,0,Math.PI*2);ctx.fill();});
+}
+function detectionSide(detection){return detection.accepted&&['front','back'].includes(detection.side)?detection.side:'unknown';}
+function selectedMaxResults(){
+  const value=Number($('maxResults').value);if(!Number.isInteger(value)||value<1||value>20)throw new Error('最大识别数量必须是 1～20 的整数');return value;
+}
+function maxResultsWindowStart(value){return Math.min(11,Math.max(1,value-9));}
+function renderMaxResultsOptions(){
+  const menu=$('maxResultsMenu'),selected=selectedMaxResults(),start=maxResultsWindowStart(selected);menu.replaceChildren();
+  for(let value=start;value<start+10;value++){
+    const option=document.createElement('button');option.type='button';option.className=`limit-option${value===selected?' selected':''}`;option.textContent=String(value);option.dataset.value=String(value);option.setAttribute('role','option');option.setAttribute('aria-selected',String(value===selected));
+    option.onclick=event=>{event.stopPropagation();setMaxResults(value);closeMaxResultsMenu();};menu.appendChild(option);
+  }
+}
+function setMaxResults(value,notify=true){
+  const next=Math.max(1,Math.min(20,Math.round(Number(value))));if(!Number.isFinite(next))return;
+  const changed=String(next)!==$('maxResults').value;$('maxResults').value=String(next);renderMaxResultsOptions();if(changed&&notify)restartLivePreparation();
+}
+function openMaxResultsMenu(){renderMaxResultsOptions();$('maxResultsMenu').hidden=false;$('maxResults').setAttribute('aria-expanded','true');}
+function closeMaxResultsMenu(){$('maxResultsMenu').hidden=true;$('maxResults').setAttribute('aria-expanded','false');}
+function wheelAdjustedZoom(current,deltaY){
+  const normalized=Math.max(-100,Math.min(100,deltaY));return current*Math.exp(-normalized*Math.log(ZOOM_STEP)/100);
+}
+function detectionMatch(detection){
+  const value=Number(detection.score)*100;return Number.isFinite(value)?value:0;
+}
+function detectionZ(detection){
+  const position=detection.position_camera_mm,z=position&&Number(position.z);return Number.isFinite(z)?z:null;
+}
+function resultOrderedDetections(){
+  return state.detections.map((d,i)=>({d,i,match:detectionMatch(d)})).sort((a,b)=>b.match-a.match||a.i-b.i).map((entry,index)=>({...entry,displayNumber:index+1}));
+}
+function resultNumberMap(){
+  return new Map(resultOrderedDetections().map(entry=>[entry.d.index,entry.displayNumber]));
+}
+function rankedDetections(){
+  let available=[],unavailable=[];
+  state.detections.forEach((d,i)=>{const z=detectionZ(d),entry={d,i,z,match:detectionMatch(d)};(z===null?unavailable:available).push(entry);});
+  available.sort((a,b)=>a.z-b.z||a.i-b.i);
+  let ordered=[],layer=1;
+  while(available.length){
+    const base=available[0].z,current=available.filter(entry=>entry.z-base<=8+1e-9);
+    available=available.filter(entry=>entry.z-base>8+1e-9);
+    current.sort((a,b)=>b.match-a.match||a.z-b.z||a.i-b.i);
+    current.forEach(entry=>ordered.push({...entry,layer,layerBase:base}));layer++;
+  }
+  unavailable.sort((a,b)=>b.match-a.match||a.i-b.i).forEach(entry=>ordered.push({...entry,layer:null,layerBase:null}));
+  return ordered.map((entry,index)=>({...entry,rank:index+1}));
+}
+function cameraToRobotPosition(position){
+  const config=state.robotTransform;if(!config||!config.configured||!position)return null;
+  const values=[position.x,position.y,position.z].map(Number);if(!values.every(Number.isFinite))return null;
+  const rotation=config.rotation_deg||{},translation=config.translation_mm||{};
+  const [rx,ry,rz]=[rotation.rx,rotation.ry,rotation.rz].map(value=>Number(value)*Math.PI/180);
+  if(![rx,ry,rz].every(Number.isFinite))return null;
+  const [x,y,z]=values,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+  const x1=x,y1=cx*y-sx*z,z1=sx*y+cx*z;
+  const x2=cy*x1+sy*z1,y2=y1,z2=-sy*x1+cy*z1;
+  return {x:cz*x2-sz*y2+Number(translation.x),y:sz*x2+cz*y2+Number(translation.y),z:z2+Number(translation.z)};
+}
+function updateDetectionRobotCoordinates(){state.detections.forEach(detection=>{detection.position_robot_mm=cameraToRobotPosition(detection.position_camera_mm);});}
+function renderRobotCoordinate(ranked=rankedDetections()){
+  const root=$('robotCoordinateResult');
+  if(!ranked.length){root.hidden=true;root.textContent='';return;}
+  root.hidden=false;
+  const first=ranked[0],position=first.d.position_robot_mm;
+  if(!state.robotTransform||!state.robotTransform.configured){root.textContent='排序第一物体的机械臂坐标：尚未设置坐标转换';return;}
+  if(!position){root.textContent='排序第一物体的机械臂坐标：坐标不可用';return;}
+  root.textContent=`排序第一物体（排序 1 · 第 ${first.layer||'—'} 层）机械臂坐标：X ${Number(position.x).toFixed(1)} · Y ${Number(position.y).toFixed(1)} · Z ${Number(position.z).toFixed(1)} mm`;
+}
+function renderRanking(){
+  const root=$('rankingList'),leftNumbers=resultNumberMap();root.replaceChildren();
+  const ranked=rankedDetections();
+  renderRobotCoordinate(ranked);
+  if(!ranked.length){const empty=document.createElement('p');empty.className='hint';empty.textContent='尚无识别结果。';root.appendChild(empty);return;}
+  ranked.forEach(entry=>{
+    const d=entry.d,position=d.position_camera_mm,side=detectionSide(d),sideName=side==='front'?'正面':side==='back'?'反面':'拒识';
+    const card=document.createElement('article'),head=document.createElement('div'),rank=document.createElement('span'),layer=document.createElement('span'),object=document.createElement('div'),detail=document.createElement('div');
+    card.className=`rank-card ${entry.rank===1?'first':'other'}${state.selectedDetectionIndex===d.index?' selected':''}`;card.dataset.index=String(d.index);card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-selected',String(state.selectedDetectionIndex===d.index));
+    head.className='rank-title';rank.textContent=`排序 ${entry.rank} · 框 #${leftNumbers.get(d.index)||d.display_number||d.index}`;layer.textContent=entry.layer?`第 ${entry.layer} 层`:'无 Z 层级';
+    object.className='rank-object';object.textContent=`${d.recipe_id||'当前配方'} · ${sideName}`;
+    detail.className='rank-detail';detail.textContent=position?`匹配分 ${(entry.match/100).toFixed(3)}\n角度 ${Number(d.theta_recipe_deg).toFixed(1)}°\nX ${Number(position.x).toFixed(1)} · Y ${Number(position.y).toFixed(1)} · Z ${Number(position.z).toFixed(1)} mm`:`匹配分 ${(entry.match/100).toFixed(3)}\n角度 ${Number(d.theta_recipe_deg).toFixed(1)}°\nXYZ 坐标不可用`;
+    head.append(rank,layer);card.append(head,object,detail);card.onclick=()=>selectDetection(d.index);card.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDetection(d.index);}};root.appendChild(card);
+  });
+}
+function traceDetection(contour){
+  if(!contour||!contour.length)return false;
+  ctx.beginPath();ctx.moveTo(contour[0][0],contour[0][1]);
+  contour.slice(1).forEach(point=>ctx.lineTo(point[0],point[1]));ctx.closePath();return true;
+}
+function drawDetection(detection,selected=false,displayNumber=null){
+  const contour=detection.contour;if(!contour||!contour.length)return;
+  const color=DETECTION_COLORS[detectionSide(detection)];
+  ctx.save();
+  if(selected&&traceDetection(contour)){ctx.strokeStyle='#fff';ctx.lineWidth=11;ctx.globalAlpha=.95;ctx.stroke();}
+  if(traceDetection(contour)){ctx.strokeStyle=color;ctx.lineWidth=4;ctx.globalAlpha=1;ctx.stroke();}
+  let minX=canvas.width,minY=canvas.height;contour.forEach(point=>{minX=Math.min(minX,point[0]);minY=Math.min(minY,point[1]);});
+  const label=String(displayNumber||detection.display_number||detection.index);ctx.font='700 22px system-ui,"Noto Sans SC",sans-serif';
+  const labelWidth=Math.ceil(ctx.measureText(label).width)+14,labelHeight=30;
+  const labelX=Math.max(1,Math.min(canvas.width-labelWidth-1,minX+4));
+  const labelY=Math.max(1,Math.min(canvas.height-labelHeight-1,minY+4));
+  ctx.fillStyle=color;ctx.fillRect(labelX,labelY,labelWidth,labelHeight);
+  ctx.fillStyle='#081017';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,labelX+labelWidth/2,labelY+labelHeight/2+1);
+  ctx.restore();
+}
+function redraw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(state.image) ctx.drawImage(state.image,0,0,canvas.width,canvas.height);
+  if(state.detections.length){
+    const numbers=resultNumberMap();
+    state.detections.filter(detection=>detection.index!==state.selectedDetectionIndex).forEach(detection=>drawDetection(detection,false,numbers.get(detection.index)));
+    const selected=state.detections.find(detection=>detection.index===state.selectedDetectionIndex);if(selected)drawDetection(selected,true,numbers.get(selected.index));
+  }else{
+    drawPolygon(state.roi,'#4fb3ff',true);drawPolygon(state.polygon,'#42d392',true);
+    drawPolygon(state.extractedContour,'#42d392',true,false);
+    if(state.arrow.length){
+      const a=px(state.arrow[0]); const b=state.arrow.length>1?px(state.arrow[1]):a;
+      ctx.strokeStyle='#ffb454';ctx.fillStyle='#ffb454';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+      if(state.arrow.length>1){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);ctx.beginPath();ctx.moveTo(...b);ctx.lineTo(b[0]-16*Math.cos(ang-.45),b[1]-16*Math.sin(ang-.45));ctx.lineTo(b[0]-16*Math.cos(ang+.45),b[1]-16*Math.sin(ang+.45));ctx.closePath();ctx.fill();}
+    }
+  }
+}
+function clearDetectionDisplay(){
+  state.detections=[];state.selectedDetectionIndex=null;$('results').replaceChildren();
+  renderRanking();
+}
+function clearMaskPreview(){state.extractedContour=[];state.previewCaptureId=null;state.segmentationPreview=null;}
+function pointInPolygon(point,contour){
+  let inside=false;
+  for(let i=0,j=contour.length-1;i<contour.length;j=i++){
+    const xi=contour[i][0],yi=contour[i][1],xj=contour[j][0],yj=contour[j][1];
+    if(((yi>point[1])!==(yj>point[1]))&&(point[0]<(xj-xi)*(point[1]-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function selectDetection(index){
+  state.selectedDetectionIndex=index;redraw();
+  document.querySelectorAll('#results .metric').forEach(card=>{
+    const selected=Number(card.dataset.index)===index;card.classList.toggle('selected',selected);card.setAttribute('aria-selected',String(selected));
+  });
+  document.querySelectorAll('#rankingList .rank-card').forEach(card=>{
+    const selected=Number(card.dataset.index)===index;card.classList.toggle('selected',selected);card.setAttribute('aria-selected',String(selected));
+  });
+  const detection=state.detections.find(item=>item.index===index);if(!detection)return;
+  const stage=$('stage'),center=detection.center_color_px;
+  const left=canvas.offsetLeft+(center.x/canvas.width)*canvas.offsetWidth-stage.clientWidth/2;
+  const top=canvas.offsetTop+(center.y/canvas.height)*canvas.offsetHeight-stage.clientHeight/2;
+  stage.scrollTo({left,top,behavior:'smooth'});
+  stage.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function computeFitSize(){
+  if(!state.image)return;
+  const stage=$('stage');
+  const maxWidth=Math.max(1,stage.clientWidth);
+  const maxHeight=Math.max(1,stage.clientHeight);
+  const scale=Math.min(1,maxWidth/state.image.naturalWidth,maxHeight/state.image.naturalHeight);
+  state.fitWidth=state.image.naturalWidth*scale;state.fitHeight=state.image.naturalHeight*scale;
+}
+function applyZoom(){
+  canvas.style.width=`${state.fitWidth*state.zoom}px`;
+  canvas.style.height=`${state.fitHeight*state.zoom}px`;
+  $('zoomState').textContent=`${Math.round(state.zoom*100)}%`;
+}
+function resetZoom(){
+  if(!state.image)return;
+  computeFitSize();state.zoom=1;applyZoom();$('stage').scrollTo({left:0,top:0});
+}
+function computeLiveFitSize(){
+  if(!liveImage.naturalWidth)return;
+  const stage=$('liveStage');
+  const maxWidth=Math.max(1,stage.clientWidth);
+  const maxHeight=Math.max(1,stage.clientHeight);
+  const scale=Math.min(1,maxWidth/liveImage.naturalWidth,maxHeight/liveImage.naturalHeight);
+  state.liveFitWidth=liveImage.naturalWidth*scale;state.liveFitHeight=liveImage.naturalHeight*scale;
+}
+function applyLiveZoom(){
+  liveImage.style.width=`${state.liveFitWidth*state.liveZoom}px`;
+  liveImage.style.height=`${state.liveFitHeight*state.liveZoom}px`;
+  $('liveZoomState').textContent=`${Math.round(state.liveZoom*100)}%`;
+}
+function resetLiveZoom(){
+  if(!liveImage.naturalWidth)return;
+  computeLiveFitSize();state.liveZoom=1;applyLiveZoom();$('liveStage').scrollTo({left:0,top:0});
+}
+function startLivePreview(){
+  state.live=true;
+  // A late first MJPEG frame must not overwrite capture/detection success or
+  // error text in the shared message area.
+  state.liveFitInitialized=false;
+  liveImage.onload=()=>{if(state.liveFitInitialized)return;state.liveFitInitialized=true;resetLiveZoom();};
+  liveImage.onerror=()=>{state.live=false;};
+  liveImage.src='/api/camera/stream?t='+Date.now();
+}
+function loadImage(url,detectSerial=null) {
+  return new Promise((resolve,reject)=>{ const image=new Image(); image.onload=()=>{if(detectSerial!==null&&detectSerial!==state.detectSerial){resolve(false);return;}state.image=image;canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;redraw();resetZoom();resolve(true);}; image.onerror=()=>reject(new Error('彩色图加载失败，请检查服务日志后重试')); const separator=url.includes('?')?'&':'?';image.src=url+separator+'t='+Date.now()+'-'+Math.random().toString(16).slice(2); });
+}
+function showCanvas(){
+  redraw();if(state.image)applyZoom();
+}
+canvas.addEventListener('wheel',event=>{
+  if(!state.image)return;
+  event.preventDefault();
+  const oldZoom=state.zoom;
+  const nextZoom=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,wheelAdjustedZoom(oldZoom,event.deltaY)));
+  if(Math.abs(nextZoom-oldZoom)<1e-6)return;
+  const stage=$('stage'), canvasRect=canvas.getBoundingClientRect(), stageRect=stage.getBoundingClientRect();
+  const imageX=Math.max(0,Math.min(1,(event.clientX-canvasRect.left)/canvasRect.width));
+  const imageY=Math.max(0,Math.min(1,(event.clientY-canvasRect.top)/canvasRect.height));
+  const cursorX=event.clientX-stageRect.left, cursorY=event.clientY-stageRect.top;
+  state.zoom=nextZoom;applyZoom();
+  stage.scrollLeft=canvas.offsetLeft+imageX*canvas.offsetWidth-cursorX;
+  stage.scrollTop=canvas.offsetTop+imageY*canvas.offsetHeight-cursorY;
+},{passive:false});
+liveImage.addEventListener('wheel',event=>{
+  if(!liveImage.naturalWidth)return;
+  event.preventDefault();
+  const oldZoom=state.liveZoom;
+  const nextZoom=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,wheelAdjustedZoom(oldZoom,event.deltaY)));
+  if(Math.abs(nextZoom-oldZoom)<1e-6)return;
+  const stage=$('liveStage'),imageRect=liveImage.getBoundingClientRect(),stageRect=stage.getBoundingClientRect();
+  const imageX=Math.max(0,Math.min(1,(event.clientX-imageRect.left)/imageRect.width));
+  const imageY=Math.max(0,Math.min(1,(event.clientY-imageRect.top)/imageRect.height));
+  const cursorX=event.clientX-stageRect.left,cursorY=event.clientY-stageRect.top;
+  state.liveZoom=nextZoom;applyLiveZoom();
+  stage.scrollLeft=liveImage.offsetLeft+imageX*liveImage.offsetWidth-cursorX;
+  stage.scrollTop=liveImage.offsetTop+imageY*liveImage.offsetHeight-cursorY;
+},{passive:false});
+canvas.addEventListener('click', event=>{
+  if(!state.image)return;const p=normPoint(event);
+  if(state.mode){
+    if(state.mode==='roi')state.roi.push(p);
+    if(state.mode==='part'){state.polygon.push(p);clearMaskPreview();}
+    if(state.mode==='arrow'){if(state.arrow.length>=2)state.arrow=[];state.arrow.push(p);if(state.arrow.length===2)state.mode=null;}
+    redraw();return;
+  }
+  const imagePoint=[p[0]*canvas.width,p[1]*canvas.height];
+  const hit=[...state.detections].reverse().find(detection=>pointInPolygon(imagePoint,detection.contour));
+  if(hit)selectDetection(hit.index);
+});
+
+$('roiBtn').onclick=()=>{clearDetectionDisplay();state.mode='roi';state.roi=[];$('drawHint').textContent='逐点单击工作区边界；至少 3 点后可直接保存空场背景。';redraw();};
+$('partBtn').onclick=()=>{clearDetectionDisplay();clearMaskPreview();state.mode='part';state.polygon=[];$('drawHint').textContent='沿零件真实可见外轮廓逐点单击，至少 3 点；系统会自动连接最后一点与第一点。细节处可滚轮放大，误点请点“撤销轮廓上一点”。';redraw();};
+$('arrowBtn').onclick=()=>{clearDetectionDisplay();state.mode='arrow';state.arrow=[];$('drawHint').textContent='可选辅助：先点尾部、再点头部；不同追加样本的箭头必须指向零件同一物理方向。';redraw();};
+$('undoPointBtn').onclick=()=>{if(!state.polygon.length){message('当前没有可撤销的轮廓点',true);return;}state.polygon.pop();clearMaskPreview();state.mode='part';redraw();message(`已撤销，当前轮廓 ${state.polygon.length} 个点`);};
+$('clearBtn').onclick=()=>{state.mode=null;state.roi=[];state.polygon=[];state.arrow=[];clearMaskPreview();redraw();};
+$('resetZoomBtn').onclick=()=>{resetZoom();resetLiveZoom();};
+$('openSceneSettingsBtn').onclick=()=>openModal('sceneSettingsModal');
+$('openRecipeManagerBtn').onclick=()=>openModal('recipeManagerModal');
+$('openRobotTransformBtn').onclick=()=>{populateRobotTransformForm();openModal('robotTransformModal');requestAnimationFrame(resetRobotSimulationDefaultView);};
+document.querySelectorAll('[data-close-modal]').forEach(button=>button.onclick=()=>closeModal(button.closest('.modal')));
+document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('mousedown',event=>{if(event.target===modal)closeModal(modal);}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.modal:not([hidden])').forEach(closeModal);});
+const maxResultsPicker=$('maxResultsPicker'),maxResultsInput=$('maxResults'),maxResultsMenu=$('maxResultsMenu');
+maxResultsInput.onclick=event=>{event.stopPropagation();maxResultsMenu.hidden?openMaxResultsMenu():closeMaxResultsMenu();};
+maxResultsInput.onkeydown=event=>{
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();if(maxResultsMenu.hidden)openMaxResultsMenu();setMaxResults(selectedMaxResults()+(event.key==='ArrowDown'?1:-1));}
+  else if(event.key==='Enter'){event.preventDefault();maxResultsMenu.hidden?openMaxResultsMenu():closeMaxResultsMenu();}
+  else if(event.key==='Escape')closeMaxResultsMenu();
+};
+maxResultsPicker.addEventListener('wheel',event=>{if(maxResultsMenu.hidden)return;event.preventDefault();event.stopPropagation();setMaxResults(selectedMaxResults()+(event.deltaY>0?1:-1));},{passive:false});
+document.addEventListener('click',event=>{if(!maxResultsPicker.contains(event.target))closeMaxResultsMenu();});
+renderMaxResultsOptions();
+
+function fillSelect(select,items,valueOf,labelOf,emptyText){
+  const previous=select.value;select.replaceChildren();
+  items.forEach(item=>{const option=document.createElement('option');option.value=valueOf(item);option.textContent=labelOf(item);select.appendChild(option);});
+  if(!items.length){const option=document.createElement('option');option.value='';option.textContent=emptyText;select.appendChild(option);}
+  if([...select.options].some(option=>option.value===previous))select.value=previous;
+}
+function recipePreviewUrl(recipe,side){
+  const provided=((recipe||{}).preview_urls||{})[side];if(provided)return provided;
+  const sideData=((recipe||{}).sides||{})[side]||{},samples=sideData.samples||[];
+  const sample=samples.find(item=>item.active!==false&&item.sample_id)||samples.find(item=>item.sample_id)||sideData;
+  if(!sample.sample_id)return null;
+  return `/api/recipe/${encodeURIComponent(recipe.recipe_id)}/sample/${side}/${encodeURIComponent(sample.sample_id)}/preview.jpg`;
+}
+function appendRecipePreview(root,recipe,side){
+  const figure=document.createElement('figure'),url=recipePreviewUrl(recipe,side);
+  if(url){const image=document.createElement('img');image.src=`${url}?t=${Date.now()}`;image.alt=`${recipe.display_name||recipe.recipe_id} ${side==='front'?'正面':'反面'}预览`;figure.appendChild(image);}
+  else{const missing=document.createElement('div');missing.className='recipe-preview-missing';missing.textContent='暂无预览';figure.appendChild(missing);}
+  const caption=document.createElement('figcaption');caption.textContent=side==='front'?'正面':'反面';figure.appendChild(caption);root.appendChild(figure);
+}
+function renderRecipeSelection(){
+  const root=$('recipeChoiceGrid');root.replaceChildren(),sortMode=$('recipeSort').value;
+  const recipes=Object.values(state.recipes).sort((a,b)=>{
+    const nameA=String(a.display_name||a.recipe_id),nameB=String(b.display_name||b.recipe_id);
+    if(sortMode==='name_desc')return nameB.localeCompare(nameA,'zh-CN',{numeric:true,sensitivity:'base'});
+    if(sortMode==='updated_desc'||sortMode==='updated_asc'){
+      const timeA=Date.parse(a.updated_at||'')||0,timeB=Date.parse(b.updated_at||'')||0,difference=timeA-timeB;
+      return sortMode==='updated_desc'?-difference:difference;
+    }
+    return nameA.localeCompare(nameB,'zh-CN',{numeric:true,sensitivity:'base'});
+  });
+  if(!recipes.length){const empty=document.createElement('p');empty.className='hint';empty.textContent='尚未建立配方';root.appendChild(empty);return;}
+  recipes.forEach(recipe=>{
+    const card=document.createElement('button'),head=document.createElement('strong'),name=document.createElement('span'),status=document.createElement('span'),previews=document.createElement('div');
+    card.type='button';card.className=`recipe-choice-card${$('recipeSelect').value===recipe.recipe_id?' selected':''}`;
+    head.className='recipe-choice-name';name.textContent=recipe.display_name||recipe.recipe_id;head.append(name);if(!recipe.ready){status.textContent='未完成';head.append(status);}
+    previews.className='recipe-preview-pair';appendRecipePreview(previews,recipe,'front');appendRecipePreview(previews,recipe,'back');card.append(head,previews);
+    card.onclick=()=>{if(!recipe.ready){$('recipeSelectionState').textContent=`“${recipe.display_name||recipe.recipe_id}”尚未完成正反面示教，不能用于识别`;$('recipeSelectionState').className='error';return;}setSelectedRecipe(recipe.recipe_id);closeModal($('recipeSelectionModal'));};root.appendChild(card);
+  });
+}
+function setSelectedRecipe(recipeId,notify=true){
+  const recipe=state.recipes[recipeId],valid=Boolean(recipe&&recipe.ready),selected=valid?recipeId:'';
+  $('recipeSelect').value=selected;$('selectedRecipeName').textContent=selected?`· ${recipe.display_name||selected}`:'· 未选择';
+  $('recipeSelectBtn').disabled=!Object.keys(state.recipes).length;$('recipeSelectBtn').title=selected?`当前：${recipe.display_name||selected}`:'尚未选择完整配方';
+  renderRecipeSelection();if(notify&&selected)restartLivePreparation();
+}
+function syncRenameRecipeName(){$('renameRecipeName').value=$('recipeManageSelect').value||'';}
+function populateRobotTransformForm(){
+  const config=state.robotTransform||{},translation=config.translation_mm||{},rotation=config.rotation_deg||{};
+  $('robotTx').value=translation.x===undefined?0:translation.x;$('robotTy').value=translation.y===undefined?0:translation.y;$('robotTz').value=translation.z===undefined?800:translation.z;
+  $('robotRx').value=rotation.rx===undefined?180:rotation.rx;$('robotRy').value=rotation.ry===undefined?0:rotation.ry;$('robotRz').value=rotation.rz===undefined?0:rotation.rz;
+  $('robotTransformState').className='hint';$('robotTransformState').textContent=config.configured?'当前转换已启用':'尚未设置，保存后启用';
+  drawRobotSimulation();
+}
+function robotFormPose(){
+  const value=id=>{const number=Number($(id).value);return Number.isFinite(number)?number:0;};
+  return {tx:value('robotTx'),ty:value('robotTy'),tz:value('robotTz'),rx:value('robotRx'),ry:value('robotRy'),rz:value('robotRz')};
+}
+function robotRotationBasis(pose){
+  const rx=pose.rx*Math.PI/180,ry=pose.ry*Math.PI/180,rz=pose.rz*Math.PI/180,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+  return [[cz*cy,sz*cy,-sy],[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx],[cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx]];
+}
+function robotBasisHandedness(basis){const x=basis[0],y=basis[1],z=basis[2],cross=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];return cross[0]*z[0]+cross[1]*z[1]+cross[2]*z[2];}
+function robotVectorDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function robotVectorCross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function robotVectorNormalize(vector){const length=Math.max(1e-12,Math.hypot(vector[0],vector[1],vector[2]));return vector.map(value=>value/length);}
+function robotCloneViewBasis(basis){return {right:[...basis.right],up:[...basis.up],out:[...basis.out]};}
+function robotViewBasisFromYawPitch(yaw,pitch){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),right=[cy,-sy,0],up=[sp*sy,sp*cy,cp];return {right,up,out:robotVectorCross(right,up)};}
+function robotRotateVector(vector,axis,angle){const unit=robotVectorNormalize(axis),cosine=Math.cos(angle),sine=Math.sin(angle),cross=robotVectorCross(unit,vector),dot=robotVectorDot(unit,vector);return vector.map((value,index)=>value*cosine+cross[index]*sine+unit[index]*dot*(1-cosine));}
+function robotRotateViewBasis(basis,axis,angle){return {right:robotVectorNormalize(robotRotateVector(basis.right,axis,angle)),up:robotVectorNormalize(robotRotateVector(basis.up,axis,angle)),out:robotVectorNormalize(robotRotateVector(basis.out,axis,angle))};}
+function robotViewRotatePoint(point){
+  return [robotVectorDot(point,robotSimViewBasis.right),robotVectorDot(point,robotSimViewBasis.out),robotVectorDot(point,robotSimViewBasis.up)];
+}
+function robotProjectedDelta(point,scale=robotSimScale){const rotated=robotViewRotatePoint(point);return [rotated[0]*scale,-rotated[2]*scale];}
+function resetRobotSimulationDefaultView(){robotSimViewBasis=robotCloneViewBasis(ROBOT_SIM_DEFAULT_VIEW);robotSimViewX=0;robotSimViewY=0;robotSimZoom=1;drawRobotSimulation();}
+function robotRotationViewPreset(mode,cameraBasis){
+  const axisOrders={rotate_rx:[1,2,0],rotate_ry:[2,0,1],rotate_rz:[0,1,2]},order=axisOrders[mode];
+  if(!order)return null;
+  return {right:[...cameraBasis[order[0]]],up:[...cameraBasis[order[1]]],out:[...cameraBasis[order[2]]]};
+}
+function applyRobotSimulationViewPreset(){
+  const mode=$('robotSimMode').value,cameraBasis=robotRotationBasis(robotFormPose()),translationPresets={translate_xy:{right:[0,-1,0],up:[1,0,0],out:[0,0,1]},translate_z:{right:[1,0,0],up:[0,0,1],out:[0,-1,0]}},preset=robotRotationViewPreset(mode,cameraBasis)||translationPresets[mode]||translationPresets.translate_xy;
+  if(robotBasisHandedness([preset.right,preset.up,preset.out])<.999)throw new Error('仿真视图预设必须使用右手系');
+  if(mode.startsWith('rotate_')){const axisIndex={rotate_rx:0,rotate_ry:1,rotate_rz:2}[mode];if(robotVectorDot(cameraBasis[axisIndex],preset.out)<.999)throw new Error('旋转预设的相机正轴必须朝向用户');}
+  robotSimViewBasis=robotCloneViewBasis(preset);robotSimViewX=0;robotSimViewY=0;drawRobotSimulation();
+}
+function robotNiceGridStep(value){const magnitude=Math.pow(10,Math.floor(Math.log10(Math.max(value,1e-9)))),normalized=value/magnitude,factor=normalized<=1?1:normalized<=2?2:normalized<=5?5:10;return factor*magnitude;}
+function drawRobotSimulation(){
+  const context=robotSimCtx,width=robotTransformCanvas.width,height=robotTransformCanvas.height,pose=robotFormPose(),cameraOrigin=[pose.tx,pose.ty,pose.tz],robotOrigin=[0,0,0];
+  const extent=Math.max(250,Math.ceil(Math.max(Math.abs(pose.tx),Math.abs(pose.ty),Math.abs(pose.tz))/100)*100+100);
+  robotSimScale=Math.max(.00012,Math.min(.72,145/extent))*robotSimZoom;
+  // The robot frame is the fixed world origin on the floor grid. Translation
+  // and rotation fields describe the movable camera frame in robot coordinates.
+  // Rotation presets orbit around the camera frame itself so the selected
+  // camera axis stays centred; translation presets retain the floor origin.
+  const rotationView=$('robotSimMode').value.startsWith('rotate_'),viewFocus=rotationView?cameraOrigin:robotOrigin,viewAnchorY=rotationView?height*.5:height*.74;
+  const project=point=>{const delta=robotProjectedDelta([point[0]-viewFocus[0],point[1]-viewFocus[1],point[2]-viewFocus[2]]);return [width*.5+robotSimViewX+delta[0],viewAnchorY+robotSimViewY+delta[1]];};
+  const gradient=context.createLinearGradient(0,0,0,height);gradient.addColorStop(0,'#172431');gradient.addColorStop(1,'#080c11');context.fillStyle=gradient;context.fillRect(0,0,width,height);
+  const screenRadius=Math.hypot(width,height)+2*Math.hypot(robotSimViewX,robotSimViewY),gridExtent=Math.max(extent,screenRadius/Math.max(robotSimScale,1e-9)*1.6),gridStep=robotNiceGridStep(Math.max(20/Math.max(robotSimScale,1e-9),gridExtent/45));
+  context.lineWidth=1;context.strokeStyle='#314151';
+  const gridStart=Math.floor(-gridExtent/gridStep)*gridStep,gridEnd=Math.ceil(gridExtent/gridStep)*gridStep;
+  for(let value=gridStart;value<=gridEnd+gridStep*.01;value+=gridStep){
+    const gridIndex=Math.round(value/gridStep);context.globalAlpha=gridIndex===0?.9:(Math.abs(gridIndex)%5===0?.68:.42);
+    [[[gridStart,value,0],[gridEnd,value,0]],[[value,gridStart,0],[value,gridEnd,0]]].forEach(line=>{const a=project(line[0]),b=project(line[1]);context.beginPath();context.moveTo(a[0],a[1]);context.lineTo(b[0],b[1]);context.stroke();});
+  }
+  context.globalAlpha=1;
+  const robotPoint=project(robotOrigin),cameraPoint=project(cameraOrigin);context.setLineDash([6,5]);context.strokeStyle='#d3dce5';context.globalAlpha=.45;context.beginPath();context.moveTo(robotPoint[0],robotPoint[1]);context.lineTo(cameraPoint[0],cameraPoint[1]);context.stroke();context.setLineDash([]);context.globalAlpha=1;
+  const colors=['#ff6565','#45d88f','#50b8ff'],labels=['X','Y','Z'];
+  function depthAxisMarker(center,color,label,towardViewer,lineWidth,alpha){
+    const radius=7+lineWidth*.35;context.globalAlpha=alpha;context.strokeStyle=color;context.fillStyle=color;context.lineWidth=Math.max(1.5,lineWidth*.7);context.beginPath();context.arc(center[0],center[1],radius,0,Math.PI*2);context.stroke();
+    if(towardViewer){context.beginPath();context.arc(center[0],center[1],2.6,0,Math.PI*2);context.fill();}
+    else{const inset=radius*.48;context.beginPath();context.moveTo(center[0]-inset,center[1]-inset);context.lineTo(center[0]+inset,center[1]+inset);context.moveTo(center[0]+inset,center[1]-inset);context.lineTo(center[0]-inset,center[1]+inset);context.stroke();}
+    context.font='700 12px system-ui';context.textAlign='center';context.fillText(label,center[0],center[1]+radius+13);context.textAlign='left';
+  }
+  function planarAxis(start,end,color,label,lineWidth,negative,alpha){
+    const opacity=negative?alpha*.52:alpha,arrowSize=negative?8:10;context.globalAlpha=opacity;context.strokeStyle=color;context.fillStyle=color;context.lineWidth=negative?Math.max(1.3,lineWidth*.6):lineWidth;context.setLineDash(negative?[5,4]:[]);context.beginPath();context.moveTo(start[0],start[1]);context.lineTo(end[0],end[1]);context.stroke();context.setLineDash([]);
+    const angle=Math.atan2(end[1]-start[1],end[0]-start[0]);context.beginPath();context.moveTo(end[0],end[1]);context.lineTo(end[0]-arrowSize*Math.cos(angle-.45),end[1]-arrowSize*Math.sin(angle-.45));context.lineTo(end[0]-arrowSize*Math.cos(angle+.45),end[1]-arrowSize*Math.sin(angle+.45));context.closePath();context.fill();context.font='700 13px system-ui';context.fillText(label,end[0]+5,end[1]-5);
+  }
+  function frame(frameOrigin,basis,name,alpha,lineWidth){
+    const axisLength=Math.max(70,extent*.19),start=project(frameOrigin),rightHanded=robotBasisHandedness(basis)>0;context.globalAlpha=alpha;
+    context.fillStyle='#e7eef5';context.beginPath();context.arc(start[0],start[1],lineWidth+2,0,Math.PI*2);context.fill();
+    const endpoints=[];basis.forEach((axis,index)=>{const positiveEnd=project([frameOrigin[0]+axis[0]*axisLength,frameOrigin[1]+axis[1]*axisLength,frameOrigin[2]+axis[2]*axisLength]),negativeEnd=project([frameOrigin[0]-axis[0]*axisLength,frameOrigin[1]-axis[1]*axisLength,frameOrigin[2]-axis[2]*axisLength]),screenLength=Math.hypot(positiveEnd[0]-start[0],positiveEnd[1]-start[1]),viewDepth=robotViewRotatePoint(axis)[1];
+      if(screenLength<4){const positiveMarker=[start[0]-12,start[1]+13],negativeMarker=[start[0]+12,start[1]+13];depthAxisMarker(positiveMarker,colors[index],labels[index],viewDepth>0,lineWidth,alpha);depthAxisMarker(negativeMarker,colors[index],`-${labels[index]}`,viewDepth<0,lineWidth,alpha*.52);endpoints.push(positiveMarker,negativeMarker);return;}
+      planarAxis(start,positiveEnd,colors[index],labels[index],lineWidth,false,alpha);planarAxis(start,negativeEnd,colors[index],`-${labels[index]}`,lineWidth,true,alpha);endpoints.push(positiveEnd,negativeEnd);
+    });
+    context.globalAlpha=alpha;context.fillStyle=rightHanded?'#e7eef5':'#ff6b6b';context.font='700 13px system-ui';context.fillText(name,start[0]+9,start[1]-9);context.globalAlpha=1;return {origin:start,axes:endpoints};
+  }
+  frame(robotOrigin,[[1,0,0],[0,1,0],[0,0,1]],'机械臂基坐标系原点',1,4);
+  robotSimCameraHit=frame(cameraOrigin,robotRotationBasis(pose),'相机坐标系原点',.88,3);
+  context.fillStyle='#d4e1ec';context.font='12px system-ui';context.fillText(`XYZ ${pose.tx.toFixed(1)}, ${pose.ty.toFixed(1)}, ${pose.tz.toFixed(1)} mm`,14,22);context.fillText(`R ${pose.rx.toFixed(1)}, ${pose.ry.toFixed(1)}, ${pose.rz.toFixed(1)}°`,14,41);context.textAlign='right';context.fillText(`缩放 ${Math.round(robotSimZoom*100)}%`,width-14,22);context.textAlign='left';
+}
+function robotCanvasPoint(event){const rect=robotTransformCanvas.getBoundingClientRect();return [(event.clientX-rect.left)*robotTransformCanvas.width/rect.width,(event.clientY-rect.top)*robotTransformCanvas.height/rect.height];}
+function setRobotFormValue(id,value){$(id).value=(Math.round(value*10)/10).toFixed(1);}
+function robotPointSegmentDistance(point,start,end){const dx=end[0]-start[0],dy=end[1]-start[1],lengthSquared=dx*dx+dy*dy;if(!lengthSquared)return Math.hypot(point[0]-start[0],point[1]-start[1]);const ratio=Math.max(0,Math.min(1,((point[0]-start[0])*dx+(point[1]-start[1])*dy)/lengthSquared)),x=start[0]+ratio*dx,y=start[1]+ratio*dy;return Math.hypot(point[0]-x,point[1]-y);}
+function robotCameraHitTest(point){return Boolean(robotSimCameraHit&&(Math.hypot(point[0]-robotSimCameraHit.origin[0],point[1]-robotSimCameraHit.origin[1])<=20||robotSimCameraHit.axes.some(end=>robotPointSegmentDistance(point,robotSimCameraHit.origin,end)<=12)));}
+robotTransformCanvas.addEventListener('pointerdown',event=>{if(event.button!==0&&event.button!==1)return;event.preventDefault();const point=robotCanvasPoint(event),kind=event.button===1?'view':(robotCameraHitTest(point)?'pose':'orbit');robotSimDrag={kind,x:point[0],y:point[1],pose:robotFormPose(),scale:robotSimScale,viewX:robotSimViewX,viewY:robotSimViewY,viewBasis:robotCloneViewBasis(robotSimViewBasis),projectionX:robotProjectedDelta([1,0,0]),projectionY:robotProjectedDelta([0,1,0]),projectionZ:robotProjectedDelta([0,0,1])};robotTransformCanvas.classList.add(kind==='view'?'panning':kind==='pose'?'dragging':'orbiting');robotTransformCanvas.setPointerCapture(event.pointerId);});
+robotTransformCanvas.addEventListener('pointermove',event=>{if(!robotSimDrag)return;event.preventDefault();const point=robotCanvasPoint(event),dx=point[0]-robotSimDrag.x,dy=point[1]-robotSimDrag.y;if(robotSimDrag.kind==='view'){robotSimViewX=robotSimDrag.viewX+dx;robotSimViewY=robotSimDrag.viewY+dy;drawRobotSimulation();return;}if(robotSimDrag.kind==='orbit'){const yawed=robotRotateViewBasis(robotSimDrag.viewBasis,[0,0,1],-dx*.006);robotSimViewBasis=robotRotateViewBasis(yawed,yawed.right,-dy*.006);drawRobotSimulation();return;}const start=robotSimDrag.pose,mode=$('robotSimMode').value;
+  if(mode==='translate_xy'){const a=robotSimDrag.projectionX,b=robotSimDrag.projectionY,determinant=a[0]*b[1]-b[0]*a[1];if(Math.abs(determinant)>1e-8){const deltaX=(dx*b[1]-b[0]*dy)/determinant,deltaY=(a[0]*dy-dx*a[1])/determinant;setRobotFormValue('robotTx',start.tx+deltaX);setRobotFormValue('robotTy',start.ty+deltaY);}}
+  else if(mode==='translate_z'){const axis=robotSimDrag.projectionZ,lengthSquared=axis[0]*axis[0]+axis[1]*axis[1];if(lengthSquared>1e-8)setRobotFormValue('robotTz',start.tz+(dx*axis[0]+dy*axis[1])/lengthSquared);}
+  else{const id=mode==='rotate_rx'?'robotRx':mode==='rotate_ry'?'robotRy':'robotRz',key=mode.slice(-2),angle=Math.max(-360,Math.min(360,start[key]+(dx-dy)*.45));setRobotFormValue(id,angle);}
+  drawRobotSimulation();
+});
+function finishRobotSimulationDrag(event){if(!robotSimDrag)return;robotSimDrag=null;robotTransformCanvas.classList.remove('dragging','panning','orbiting');if(robotTransformCanvas.hasPointerCapture(event.pointerId))robotTransformCanvas.releasePointerCapture(event.pointerId);}
+robotTransformCanvas.addEventListener('pointerup',finishRobotSimulationDrag);robotTransformCanvas.addEventListener('pointercancel',finishRobotSimulationDrag);
+robotTransformCanvas.addEventListener('wheel',event=>{event.preventDefault();event.stopPropagation();const factor=Math.exp(-event.deltaY*.0015);robotSimZoom=Math.max(.3,Math.min(4,robotSimZoom*factor));drawRobotSimulation();},{passive:false});
+$('robotSimMode').addEventListener('change',applyRobotSimulationViewPreset);
+['robotTx','robotTy','robotTz','robotRx','robotRy','robotRz'].forEach(id=>$(id).addEventListener('input',drawRobotSimulation));
+async function loadSampleHistory(recipeId){
+  const root=$('sampleHistory');root.replaceChildren();
+  if(!recipeId){$('sampleHistoryTitle').textContent='样本历史';return;}
+  $('sampleHistoryTitle').textContent=`${recipeId} · 样本历史`;
+  const data=await api(`/api/recipe/${encodeURIComponent(recipeId)}/samples`);
+  if(!data.samples.length){const hint=document.createElement('div');hint.className='hint';hint.textContent='该配方还没有样本';root.appendChild(hint);return;}
+  data.samples.forEach(sample=>{
+    const card=document.createElement('div');card.className=`sample-card${sample.active?'':' inactive'}`;
+    const image=document.createElement('img');image.src=sample.preview_url+'?t='+Date.now();image.alt=`${sample.side} ${sample.sample_id}`;image.title='点击查看大图';
+    image.onclick=()=>window.open(sample.preview_url,'_blank','noopener');
+    const label=document.createElement('small');label.textContent=`${sample.side==='front'?'正':'反'}面 #${sample.sample_id}${sample.active?' · 使用中':' · 已删除'}`;
+    const button=document.createElement('button');button.textContent=sample.active?'删除样本':'恢复样本';button.className=sample.active?'warn':'good';
+    button.onclick=async()=>{try{const action=sample.active?'删除':'恢复';if(!confirm(`${action} ${recipeId} 的${sample.side==='front'?'正面':'反面'}样本 #${sample.sample_id}？\n配方模板会立即重新计算。`))return;setBusy(true,`${action}样本并重建配方……`);await api('/api/recipe/sample/state',{method:'POST',body:JSON.stringify({recipe_id:recipeId,side:sample.side,sample_id:sample.sample_id,active:!sample.active})});message(`样本 #${sample.sample_id} 已${action}`);await refreshStatus(recipeId);}catch(error){message(error.message,true);}finally{setBusy(false);}};
+    card.append(image,label,button);root.appendChild(card);
+  });
+}
+let cameraConnected=null;
+function renderCamera(camera){
+  const connected=Boolean(camera.connected);
+  if(connected!==cameraConnected || !connected){
+    const label=document.createElement('span');
+    label.className=connected?'ok':'error';
+    label.textContent=connected?'● 已连接 '+(camera.devices?.[0]?.name||'Gemini 335Le'):'● 相机未连接，正在重试 '+(camera.error||'');
+    $('status').replaceChildren(label);
+  }
+  if(connected && (cameraConnected!==true || !state.live))startLivePreview();
+  cameraConnected=connected;
+}
+async function pollCamera(){
+  try{renderCamera((await api('/api/camera/status',{signal:AbortSignal.timeout(5000)})).camera);}
+  catch{
+    if(cameraConnected!=='offline')$('status').textContent='服务暂不可用，正在重试';
+    cameraConnected='offline';
+  }
+  finally{setTimeout(pollCamera,2000);}
+}
+async function refreshStatus(preferredManageRecipe){
+  const previousRecipe=$('recipeSelect').value;
+  const data=await api('/api/status'); state.scene=data.scene;state.sceneConfigs=data.scene_configs||[];state.deletedRecipes=data.deleted_recipes||[];state.robotTransform=data.robot_transform||null;
+  state.recipes=Object.fromEntries(data.recipes.map(r=>[r.recipe_id,r]));
+  renderCamera(data.camera);
+  $('minHeight').value=data.scene.min_height_mm;$('maxHeight').value=data.scene.max_height_mm;
+  $('sceneState').textContent=data.scene.has_background?`当前：${data.scene.active_config_name}；空场 ${data.scene.background_capture_id}`:'尚未保存空场；可使用自适应深度分割，但生产前建议标定。';
+  if(data.scene.active_config_name&&!$('sceneConfigName').value)$('sceneConfigName').value=data.scene.active_config_name;
+  if(!state.roi.length && data.scene.roi_normalized)state.roi=data.scene.roi_normalized;
+  const readyRecipes=data.recipes.filter(r=>r.ready);
+  const preferredReady=preferredManageRecipe&&readyRecipes.some(item=>item.recipe_id===preferredManageRecipe);
+  const previousReady=readyRecipes.some(item=>item.recipe_id===previousRecipe);
+  setSelectedRecipe(preferredReady?preferredManageRecipe:(previousReady?previousRecipe:(readyRecipes[0]||{}).recipe_id),false);
+  fillSelect($('sceneConfigSelect'),state.sceneConfigs,item=>item.config_id,item=>item.display_name,'暂无空场/ROI 配置');
+  fillSelect($('sceneConfigManageSelect'),state.sceneConfigs,item=>item.config_id,item=>`${item.display_name}${item.config_id===data.scene.active_config_id?'（当前）':''}`,'暂无配置');
+  if([...$('sceneConfigSelect').options].some(option=>option.value===data.scene.active_config_id))$('sceneConfigSelect').value=data.scene.active_config_id;
+  if([...$('sceneConfigManageSelect').options].some(option=>option.value===data.scene.active_config_id))$('sceneConfigManageSelect').value=data.scene.active_config_id;
+  fillSelect($('recipeManageSelect'),data.recipes,item=>item.recipe_id,item=>`${item.display_name}${item.ready?'':'（未完整）'}`,'暂无配方');
+  if(preferredManageRecipe&&[...$('recipeManageSelect').options].some(option=>option.value===preferredManageRecipe))$('recipeManageSelect').value=preferredManageRecipe;
+  syncRenameRecipeName();
+  fillSelect($('deletedRecipeSelect'),state.deletedRecipes,item=>item.trash_id,item=>`${item.recipe_id} · ${item.deleted_at||''}`,'回收站为空');
+  await loadSampleHistory($('recipeManageSelect').value);
+  populateRobotTransformForm();updateDetectionRobotCoordinates();renderRobotCoordinate();
+  if(preferredReady)restartLivePreparation();
+  redraw();
+}
+function livePreparePayload(){return {recipe_id:$('recipeSelect').value,scene_config_id:$('sceneConfigSelect').value,min_score:+$('minScore').value,min_margin:+$('minMargin').value,max_results:selectedMaxResults()};}
+async function prepareLatestScene(){
+  let payload;try{payload=livePreparePayload();}catch(error){return;}
+  if(!cameraConnected||cameraConnected==='offline'||state.livePrepareBusy||!payload.recipe_id||!payload.scene_config_id)return;
+  state.livePrepareBusy=true;
+  try{await api('/api/detect/live-prepare',{method:'POST',body:JSON.stringify(payload)});}catch(error){console.warn('latest-scene preparation failed',error);}finally{state.livePrepareBusy=false;}
+}
+function restartLivePreparation(){
+  if(state.livePrepareTimer)clearInterval(state.livePrepareTimer);
+  prepareLatestScene();
+  state.livePrepareTimer=setInterval(prepareLatestScene,2500);
+}
+$('recipeSelectBtn').onclick=()=>{$('recipeSelectionState').textContent='';openModal('recipeSelectionModal');renderRecipeSelection();};
+$('recipeSort').onchange=renderRecipeSelection;
+$('recipeManageSelect').onchange=()=>{syncRenameRecipeName();loadSampleHistory($('recipeManageSelect').value).catch(error=>message(error.message,true));};
+$('sceneConfigSelect').onchange=()=>{const config=state.sceneConfigs.find(item=>item.config_id===$('sceneConfigSelect').value);if(config&&config.roi_normalized){state.roi=config.roi_normalized;redraw();}restartLivePreparation();};
+$('minScore').onchange=restartLivePreparation;
+$('minMargin').onchange=restartLivePreparation;
+
+$('saveRobotTransformBtn').onclick=async()=>{const output=$('robotTransformState');try{
+  output.className='hint';output.textContent='正在保存……';
+  const payload={translation_mm:{x:$('robotTx').value,y:$('robotTy').value,z:$('robotTz').value},rotation_deg:{rx:$('robotRx').value,ry:$('robotRy').value,rz:$('robotRz').value}};
+  const data=await api('/api/robot-transform',{method:'POST',body:JSON.stringify(payload)});state.robotTransform=data.robot_transform;updateDetectionRobotCoordinates();renderRanking();output.className='hint ok';output.textContent='机械臂坐标转换已保存并启用';
+}catch(error){output.className='error';output.textContent=error.message;}};
+
+$('captureBtn').onclick=async()=>{try{setBusy(true,'正在定格当前同步 RGB-D 帧……');showCanvas();clearDetectionDisplay();clearMaskPreview();
+  const recipe=$('recipeSelect').value,sceneConfigId=$('sceneConfigSelect').value;
+  const maxResults=selectedMaxResults();const data=await api('/api/capture',{method:'POST',body:JSON.stringify({recipe_id:recipe,scene_config_id:sceneConfigId,min_score:+$('minScore').value,min_margin:+$('minMargin').value,max_results:maxResults})});state.captureId=data.capture_id;state.polygon=[];state.arrow=[];await loadImage(data.image_url);
+  if(recipe&&sceneConfigId){api('/api/detect/prepare',{method:'POST',body:JSON.stringify({recipe_id:recipe,scene_config_id:sceneConfigId,capture_id:data.capture_id,min_score:+$('minScore').value,min_margin:+$('minMargin').value,max_results:maxResults})}).catch(()=>{});}
+  message(`定格完成：${data.capture_id}（${data.capture_ms.toFixed(0)} ms）`);}catch(e){message(e.message,true);}finally{setBusy(false);}};
+$('liveBtn').onclick=()=>startLivePreview();
+
+$('backgroundBtn').onclick=async()=>{const actionState=$('sceneActionState');try{actionState.className='hint';actionState.textContent='正在校验并保存……';if(!state.captureId)throw new Error('请先在空工作区抓取一帧');if(state.roi.length<3)throw new Error('请先绘制至少 3 点的工作区 ROI');setBusy(true,'正在保存空场深度……');
+  const name=$('sceneConfigName').value.trim();if(!name)throw new Error('请输入空场/ROI 配置名称');
+  const data=await api('/api/scene/background',{method:'POST',body:JSON.stringify({name,capture_id:state.captureId,roi_normalized:state.roi,min_height_mm:+$('minHeight').value,max_height_mm:+$('maxHeight').value})});await refreshStatus();const configId=data.saved_config.config_id;if([...$('sceneConfigSelect').options].some(option=>option.value===configId))$('sceneConfigSelect').value=configId;if([...$('sceneConfigManageSelect').options].some(option=>option.value===configId))$('sceneConfigManageSelect').value=configId;const detail=data.warning||`ROI 深度有效率 ${(data.background_valid_ratio*100).toFixed(1)}%`;
+  actionState.className=data.warning?'hint':'hint ok';actionState.textContent=`“${name}”已保存并出现在下拉框中。${detail}`;message(`“${name}”保存成功`);}catch(e){actionState.className='error';actionState.textContent=`保存失败：${e.message}。配置没有写入，因此不会出现在下拉框中。`;message(e.message,true);}finally{setBusy(false);}};
+
+$('activateSceneConfigBtn').onclick=async()=>{try{const configId=$('sceneConfigManageSelect').value;if(!configId)throw new Error('没有可启用的配置');setBusy(true,'正在切换空场与 ROI……');await api('/api/scene/config/activate',{method:'POST',body:JSON.stringify({config_id:configId})});state.roi=[];await refreshStatus();message('当前空场/ROI 配置已切换');}catch(e){message(e.message,true);}finally{setBusy(false);}};
+$('deleteSceneConfigBtn').onclick=async()=>{try{const configId=$('sceneConfigManageSelect').value;const config=state.sceneConfigs.find(item=>item.config_id===configId);if(!config)throw new Error('没有可删除的配置');if(configId===state.scene.active_config_id)throw new Error('当前配置不能删除，请先启用另一套配置');if(!confirm(`删除空场/ROI 配置“${config.display_name}”？`))return;setBusy(true,'正在删除配置……');await api(`/api/scene/config/${encodeURIComponent(configId)}`,{method:'DELETE'});await refreshStatus();message(`配置“${config.display_name}”已删除`);}catch(e){message(e.message,true);}finally{setBusy(false);}};
+
+$('renameRecipeBtn').onclick=async()=>{try{const recipeId=$('recipeManageSelect').value,newRecipeId=$('renameRecipeName').value.trim();if(!recipeId)throw new Error('没有可重命名的配方');if(!newRecipeId)throw new Error('请输入新的配方名称');if(newRecipeId===recipeId)throw new Error('新配方名称与当前名称相同');setBusy(true,'正在重命名配方……');await api('/api/recipe/rename',{method:'POST',body:JSON.stringify({recipe_id:recipeId,new_recipe_id:newRecipeId})});await refreshStatus(newRecipeId);message(`配方“${recipeId}”已重命名为“${newRecipeId}”`);}catch(e){message(e.message,true);}finally{setBusy(false);}};
+$('deleteRecipeBtn').onclick=async()=>{try{const recipeId=$('recipeManageSelect').value;if(!recipeId)throw new Error('没有可删除的配方');const confirmation=prompt(`删除配方“${recipeId}”？\n该操作可恢复。请输入完整配方名确认：`, '');if(confirmation===null)return;setBusy(true,'正在将配方移入回收站……');await api(`/api/recipe/${encodeURIComponent(recipeId)}`,{method:'DELETE',body:JSON.stringify({confirmation_text:confirmation})});await refreshStatus();message(`配方“${recipeId}”已移入回收站，可随时恢复`);}catch(e){message(e.message,true);}finally{setBusy(false);}};
+$('restoreRecipeBtn').onclick=async()=>{try{const trashId=$('deletedRecipeSelect').value;if(!trashId)throw new Error('回收站中没有配方');setBusy(true,'正在恢复配方……');await api('/api/recipe/restore',{method:'POST',body:JSON.stringify({trash_id:trashId})});await refreshStatus();message('配方已恢复');}catch(e){message(e.message,true);}finally{setBusy(false);}};
+
+$('enrollBtn').onclick=async()=>{try{if(!state.captureId)throw new Error('请先抓取包含单个清晰零件的 RGB-D');if(state.polygon.length<3)throw new Error('请沿零件真实可见外轮廓至少描绘 3 个点');if(state.arrow.length===1)throw new Error('辅助箭头只有一个点，请补第二个点或清除箭头');if(!$('recipeName').value.trim())throw new Error('请输入配方名');setBusy(true,'正在使用手工轮廓提取并保存面内特征……');
+  const payload={recipe_id:$('recipeName').value.trim(),side:$('side').value,capture_id:state.captureId,polygon_normalized:state.polygon,arrow_normalized:state.arrow,append:$('appendSample').checked,mask_mode:'manual_contour',min_height_mm:+$('minHeight').value,max_height_mm:+$('maxHeight').value};
+  const data=await api('/api/recipe/enroll',{method:'POST',body:JSON.stringify(payload)});await api('/api/recipe/configure',{method:'POST',body:JSON.stringify({recipe_id:payload.recipe_id,symmetry_order:+$('symmetry').value})});
+  const samples=(((data.recipe.sides||{})[payload.side]||{}).sample_count)||1;message(`${payload.recipe_id} 的${payload.side==='front'?'正面':'反面'}手工轮廓特征已保存（该面 ${samples} 个）；${data.recipe.ready?'双面配方已可识别':'请翻面后继续示教'}`);state.polygon=[];state.arrow=[];clearMaskPreview();redraw();await refreshStatus(payload.recipe_id);}catch(e){message(e.message,true);}finally{setBusy(false);}};
+
+$('detectBtn').onclick=async()=>{if(state.detectBusy)return;const serial=++state.detectSerial;state.detectBusy=true;$('detectBtn').disabled=true;try{const recipe=$('recipeSelect').value;if(!recipe)throw new Error('没有完整配方，请先完成正反面示教');setBusy(true,'正在抓取当前帧并联合判断正反面与角度……');
+  const sceneConfigId=$('sceneConfigSelect').value;if(!sceneConfigId)throw new Error('请先选择空场/ROI 配置');
+  const replayFrozen=Boolean($('reuseCapture').checked&&state.captureId);$('reuseCapture').checked=false;
+  const payload={recipe_id:recipe,scene_config_id:sceneConfigId,min_score:+$('minScore').value,min_margin:+$('minMargin').value,max_results:selectedMaxResults(),frame_mode:replayFrozen?'frozen_capture':'live_current',client_request_id:`web-${Date.now()}-${serial}`};if(replayFrozen)payload.capture_id=state.captureId;
+  const previousLiveCaptureId=state.lastLiveDetectionCaptureId;const data=await api('/api/detect',{method:'POST',body:JSON.stringify(payload)});if(serial!==state.detectSerial)return;if(data.recipe_id!==recipe)throw new Error(`识别配方不一致：请求“${recipe}”，服务返回“${data.recipe_id||'未知'}”；结果已拦截，请刷新页面后重试`);
+  if(!replayFrozen&&(!data.fresh_capture||data.frame_source!=='live_current'||data.capture_id===previousLiveCaptureId))throw new Error('服务未返回新的同步 RGB-D 帧，已阻止旧识别画面覆盖，请重试');
+  const shown=await showDetectionResult(data,serial);if(!shown||serial!==state.detectSerial)return;if(!replayFrozen)state.lastLiveDetectionCaptureId=data.capture_id;
+  if(data.segmentation?.accelerator_error){
+    message(`加速分割失败，备用算法返回 ${data.count} 个结果。请核对轮廓，稍后重试。`,true);
+  }else if(data.segmentation?.height_out_of_range_mm){
+    message(`部分物体估计高度约 ${data.segmentation.height_out_of_range_mm} mm，超过识别上限 ${data.height_range_mm.max} mm。请降低堆高后重试。`,true);
+  }else{
+    message(`识别完成：${data.count} 个结果`);
+  }}catch(e){if(serial===state.detectSerial)message(e.message,true);}finally{if(serial===state.detectSerial){state.detectBusy=false;$('detectBtn').disabled=false;setBusy(false);}}};
+function renderResults(data){
+  const root=$('results');root.replaceChildren();
+  resultOrderedDetections().forEach(({d,displayNumber})=>{
+    const side=detectionSide(d),sideName=side==='front'?'正面':side==='back'?'反面':'拒识';
+    const orientationNote=d.orientation_best_effort
+      ?`（180°证据弱，已取较可能；另一候选 ${d.orientation_alternative_theta_recipe_deg.toFixed(1)}°）`
+      :(d.symmetry_order>1?'（按对称周期归一）':'');
+    const warningNote=d.orientation_best_effort
+      ?`<br><span style="color:var(--orange)">提示：当前角度是两个相反方向中得分更高者，方向分差 ${d.orientation_half_turn_margin.toFixed(3)}，方向置信度 ${(d.orientation_confidence*100).toFixed(1)}%</span>`
+      :'';
+    const card=document.createElement('button');card.type='button';card.className=`metric side-${side}`;card.dataset.index=String(d.index);card.setAttribute('aria-selected','false');
+    card.innerHTML=`<span class="result-main"><span>${displayNumber}号</span><span class="result-side">${sideName}</span></span><span>角度：${d.theta_recipe_deg.toFixed(1)}°${orientationNote}　匹配分：${d.score.toFixed(3)}</span><br><span>面内图像分：${d.side_appearance_score.toFixed(3)}　正反分差：${d.side_margin.toFixed(3)}　综合置信度：${(d.confidence*100).toFixed(1)}%</span>${warningNote}${d.reject_reasons.length?`<br><span>原因：${d.reject_reasons.join(', ')}</span>`:''}`;
+    card.onclick=()=>selectDetection(d.index);root.appendChild(card);
+  });
+  renderRanking();
+}
+async function showDetectionResult(data,detectSerial=null){
+  if(detectSerial!==null&&detectSerial!==state.detectSerial)return false;
+  const colorUrl=data.color_image_url||`/api/capture/${encodeURIComponent(data.capture_id)}/color.jpg`;
+  const loaded=await loadImage(colorUrl,detectSerial);if(!loaded||(detectSerial!==null&&detectSerial!==state.detectSerial))return false;
+  state.captureId=data.capture_id;state.mode=null;state.robotTransform=data.robot_transform||state.robotTransform;state.detections=data.detections;state.selectedDetectionIndex=null;updateDetectionRobotCoordinates();redraw();renderResults(data);return true;
+}
+
+$('reuseCapture').checked=false;
+setTimeout(pollCamera,2000);
+refreshStatus().then(()=>{
+  // A bookmarked workstation view only changes the current tab's selection.
+  const query=new URLSearchParams(location.search);
+  const recipe=query.get('recipe'),scene=query.get('scene');
+  const config=state.sceneConfigs.find(item=>item.config_id===scene);
+  if(recipe && state.recipes[recipe]?.ready && config){
+    setSelectedRecipe(recipe,false);
+    $('sceneConfigSelect').value=config.config_id;
+    state.roi=config.roi_normalized;
+    redraw();
+  }
+  restartLivePreparation();
+}).catch(e=>message(e.message,true));
+</script>
+</body>
+</html>

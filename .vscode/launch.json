@@ -1,0 +1,90 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Mac · 335Le 网线实时识别",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "pythonArgs": [
+        "-Xfrozen_modules=off"
+      ],
+      "program": "${workspaceFolder}/part_pose_rgbd/mac_live.py",
+      "args": [],
+      "console": "internalConsole",
+      "subProcess": false,
+      "serverReadyAction": {
+        "pattern": "Running on (http://127\\.0\\.0\\.1:[0-9]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Mac · FastSAM 离线识别",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "pythonArgs": [
+        "-Xfrozen_modules=off"
+      ],
+      "program": "${workspaceFolder}/part_pose_rgbd/mac.py",
+      "args": [
+        "web"
+      ],
+      "console": "internalConsole",
+      "subProcess": false,
+      "serverReadyAction": {
+        "pattern": "Running on (http://127\\.0\\.0\\.1:[0-9]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Mac · 回放两组 RGB-D",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "pythonArgs": [
+        "-Xfrozen_modules=off"
+      ],
+      "program": "${workspaceFolder}/part_pose_rgbd/mac.py",
+      "args": [
+        "replay"
+      ],
+      "console": "integratedTerminal",
+      "subProcess": false
+    },
+    {
+      "name": "Mac · 对比 CPU 与 MPS",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "pythonArgs": [
+        "-Xfrozen_modules=off"
+      ],
+      "program": "${workspaceFolder}/part_pose_rgbd/mac.py",
+      "args": [
+        "benchmark",
+        "--runs",
+        "15"
+      ],
+      "console": "integratedTerminal",
+      "subProcess": false
+    },
+    {
+      "name": "Mac · 恢复相机临时 IP",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "pythonArgs": [
+        "-Xfrozen_modules=off"
+      ],
+      "program": "${workspaceFolder}/part_pose_rgbd/mac_live.py",
+      "args": [
+        "--restore-ip"
+      ],
+      "console": "integratedTerminal",
+      "subProcess": false
+    }
+  ]
+}

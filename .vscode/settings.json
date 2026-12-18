@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.analysis.extraPaths": ["${workspaceFolder}/part_pose_rgbd"],
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.cwd": "${workspaceFolder}/part_pose_rgbd",
+  "python.testing.unittestArgs": ["discover", "-s", "tests", "-v"],
+  "files.watcherExclude": {"**/.runtime/**": true, "**/.venv/**": true}
+}

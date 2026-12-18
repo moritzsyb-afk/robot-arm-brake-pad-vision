@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini 335Le · 刹车片离线识别</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f7;color:#162c3b;font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}
+header{background:#142d3e;color:white}
+main,nav{width:min(1160px,94%);margin:auto}
+nav,.bar,.metrics{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding:16px 0;letter-spacing:.5px}
+#chip{font:600 14px ui-monospace,monospace;color:#7de7d3}
+h1{font-size:26px;margin:0}
+.bar{margin:24px 0 16px}
+button,select{font:inherit;border:1px solid #d3dce2;border-radius:8px;padding:9px 15px;background:white;color:inherit}
+button{cursor:pointer;background:#006b63;color:white;border-color:#006b63;font-weight:600}
+button:disabled{opacity:.6;cursor:wait}
+.controls{display:flex;gap:10px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure,.metrics{margin:0;background:white;border:1px solid #dce4e9;border-radius:12px;overflow:hidden}
+figcaption{padding:11px 16px;font-weight:600}
+img,.placeholder{width:100%;aspect-ratio:8/5;display:block;background:#203846;color:white}
+.placeholder{display:grid;place-items:center;color:#d6e3e9}
+.metrics{padding:14px 24px;margin:16px 0;color:#526876}
+strong{display:block;font-size:24px;color:#142d3e;font-variant-numeric:tabular-nums}
+a{color:#006b63}p{color:#526876}
+[hidden]{display:none!important}
+@media(max-width:750px){.views{grid-template-columns:1fr}.metrics{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+<header><nav><b>Gemini 335Le　 /　 RGB-D 离线回放</b><span id="chip">FastSAM-s · {{ backend.device|upper }}</span></nav></header>
+<main>
+<div class="bar"><h1>刹车片识别</h1><div class="controls"><select id="frame" aria-label="抓拍样例">{% for s in samples %}<option value="{{ s.capture_id }}">{{ s.recipe_id }} · {{ s.capture_id[:8] }}</option>{% endfor %}</select><button id="run">运行识别</button></div></div>
+<div class="views">
+<figure><figcaption>原始抓拍</figcaption><img id="source" alt="原始抓拍"></figure>
+<figure><figcaption>轮廓与判面</figcaption><div class="placeholder" id="hint">选择样例后运行识别</div><img id="result" alt="识别标注" hidden></figure>
+</div>
+<section class="metrics" hidden id="metrics" aria-live="polite">
+<div>检出<strong id="count"></strong></div><div>正面<strong id="front"></strong></div>
+<div>反面<strong id="back"></strong></div><div>拒识<strong id="reject"></strong></div>
+<div>FastSAM 分割<strong id="infer"></strong></div><div>整帧处理<strong id="total"></strong></div>
+<a id="json" target="_blank" rel="noopener">查看 JSON ↗</a></section>
+<p id="note" role="status"></p>
+<p>仅使用本地存档。画面和坐标供离线复核，未连接相机或机械臂。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function reset(){
+  $('source').src='/api/capture/'+$('frame').value+'/color.jpg';
+  $('result').hidden=$('metrics').hidden=true;
+  $('hint').hidden=false;
+  $('hint').textContent='选择样例后运行识别';
+  $('note').textContent={{ (backend.fallback_reason or '') | tojson }};
+}
+$('frame').onchange=reset;
+$('run').onclick=async()=>{
+  reset();
+  $('run').disabled=$('frame').disabled=true;
+  $('hint').textContent='正在分割与匹配…';
+  try{
+    const res=await fetch('/replay/'+$('frame').value,{method:'POST'});
+    const d=await res.json();
+    if(!res.ok)throw Error(d.error||'识别失败');
+    $('chip').textContent='FastSAM-s · '+d.accelerator.device.toUpperCase();
+    $('note').textContent=d.accelerator.fallback_reason||'';
+    $('count').textContent=d.count;
+    for(const side of ['front','back'])$(side).textContent=d.detections.filter(x=>x.accepted&&x.side===side).length;
+    $('reject').textContent=d.rejected_count;
+    const ms=d.segmentation.accelerated_inference_ms;
+    $('infer').textContent=ms==null?'传统分割':ms+' ms';
+    $('total').textContent=d.timing_ms.total+' ms';
+    $('json').href=d.results_url;
+    $('result').src=d.image_url+'?t='+Date.now();
+    await $('result').decode();
+    $('hint').hidden=true;
+    $('result').hidden=$('metrics').hidden=false;
+  }catch(e){$('hint').textContent='本次回放失败';$('note').textContent=e.message}
+  finally{$('run').disabled=$('frame').disabled=false}
+};
+reset();
+</script>
+</html>

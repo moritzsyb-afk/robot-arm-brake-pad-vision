@@ -1,0 +1,796 @@
+[
+  {
+    "request": {
+      "frame_mode": "frozen_capture",
+      "capture_id": "20260903_163836_017000",
+      "recipe_id": "光点云",
+      "scene_config_id": "blue-bin",
+      "max_results": 20,
+      "min_score": 0.3,
+      "min_margin": 0.01
+    },
+    "archive": {
+      "count": 13,
+      "accepted_count": 13,
+      "method": "fastsam_rgbd_taught_shape",
+      "first_by_limit": [
+        {
+          "max_results": 20,
+          "display_number": 12,
+          "accepted": true,
+          "score": 0.647383,
+          "position_camera_mm": {
+            "x": -2.454498529434204,
+            "y": -76.86359405517578,
+            "z": 716.0
+          },
+          "position_robot_mm": {
+            "x": 197.546,
+            "y": 231.864,
+            "z": 84.0
+          }
+        },
+        {
+          "max_results": 10,
+          "display_number": 3,
+          "accepted": true,
+          "score": 0.755133,
+          "position_camera_mm": {
+            "x": 244.68515014648438,
+            "y": 65.67125701904297,
+            "z": 739.0
+          },
+          "position_robot_mm": {
+            "x": 444.685,
+            "y": 89.329,
+            "z": 61.0
+          }
+        },
+        {
+          "max_results": 1,
+          "display_number": 1,
+          "accepted": true,
+          "score": 0.778945,
+          "position_camera_mm": {
+            "x": 236.12440490722656,
+            "y": -98.3231201171875,
+            "z": 756.0
+          },
+          "position_robot_mm": {
+            "x": 436.124,
+            "y": 253.323,
+            "z": 44.0
+          }
+        }
+      ]
+    },
+    "replay_without_fastsam": {
+      "height_range_mm": {
+        "max": 100.0,
+        "min": 8.0
+      },
+      "count": 12,
+      "accepted_count": 12,
+      "method": "partial_dense_grid_5_7",
+      "batch_reason": "reliable_two_mode_surface_luminance",
+      "detections": [
+        {
+          "sort_rank": 1,
+          "display_number": 12,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.659077,
+          "position_camera_mm": {
+            "x": -8.290420532226562,
+            "y": -103.1948013305664,
+            "z": 716.0
+          },
+          "position_robot_mm": {
+            "x": 191.71,
+            "y": 258.195,
+            "z": 84.0
+          },
+          "theta_image_deg": 12.085,
+          "theta_recipe_deg": 12.085,
+          "orientation_half_turn_margin": 0.925102,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 12.084848,
+              "orientation_half_turn_margin": 0.925102
+            }
+          }
+        },
+        {
+          "sort_rank": 2,
+          "display_number": 9,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.752287,
+          "position_camera_mm": {
+            "x": 246.8905792236328,
+            "y": 69.20539093017578,
+            "z": 739.0
+          },
+          "position_robot_mm": {
+            "x": 446.891,
+            "y": 85.795,
+            "z": 61.0
+          },
+          "theta_image_deg": -0.652,
+          "theta_recipe_deg": -0.652,
+          "orientation_half_turn_margin": 0.764836,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 359.347712,
+              "orientation_half_turn_margin": 0.764836
+            }
+          }
+        },
+        {
+          "sort_rank": 3,
+          "display_number": 2,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.796069,
+          "position_camera_mm": {
+            "x": 237.3787078857422,
+            "y": -102.98467254638672,
+            "z": 755.0
+          },
+          "position_robot_mm": {
+            "x": 437.379,
+            "y": 257.985,
+            "z": 45.0
+          },
+          "theta_image_deg": 178.819,
+          "theta_recipe_deg": 178.819,
+          "orientation_half_turn_margin": 0.908631,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 178.818734,
+              "orientation_half_turn_margin": 0.908631
+            }
+          }
+        },
+        {
+          "sort_rank": 4,
+          "display_number": 4,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.781758,
+          "position_camera_mm": {
+            "x": 114.62159729003906,
+            "y": 76.77079010009766,
+            "z": 756.0
+          },
+          "position_robot_mm": {
+            "x": 314.622,
+            "y": 78.229,
+            "z": 44.0
+          },
+          "theta_image_deg": 0.308,
+          "theta_recipe_deg": 0.308,
+          "orientation_half_turn_margin": 0.753653,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 0.307725,
+              "orientation_half_turn_margin": 0.753653
+            }
+          }
+        },
+        {
+          "sort_rank": 5,
+          "display_number": 6,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.768747,
+          "position_camera_mm": {
+            "x": -144.90379333496094,
+            "y": 81.26593017578125,
+            "z": 751.0
+          },
+          "position_robot_mm": {
+            "x": 55.096,
+            "y": 73.734,
+            "z": 49.0
+          },
+          "theta_image_deg": -3.223,
+          "theta_recipe_deg": -3.223,
+          "orientation_half_turn_margin": 0.903698,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 356.77724,
+              "orientation_half_turn_margin": 0.903698
+            }
+          }
+        },
+        {
+          "sort_rank": 6,
+          "display_number": 8,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.761858,
+          "position_camera_mm": {
+            "x": 61.49369430541992,
+            "y": -104.63037872314453,
+            "z": 755.0
+          },
+          "position_robot_mm": {
+            "x": 261.494,
+            "y": 259.63,
+            "z": 45.0
+          },
+          "theta_image_deg": 6.633,
+          "theta_recipe_deg": 6.633,
+          "orientation_half_turn_margin": 0.932806,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 6.632886,
+              "orientation_half_turn_margin": 0.932806
+            }
+          }
+        },
+        {
+          "sort_rank": 7,
+          "display_number": 10,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.719753,
+          "position_camera_mm": {
+            "x": 45.77924728393555,
+            "y": 87.74351501464844,
+            "z": 754.0
+          },
+          "position_robot_mm": {
+            "x": 245.779,
+            "y": 67.256,
+            "z": 46.0
+          },
+          "theta_image_deg": -176.995,
+          "theta_recipe_deg": -176.995,
+          "orientation_half_turn_margin": 0.751162,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 183.004857,
+              "orientation_half_turn_margin": 0.751162
+            }
+          }
+        },
+        {
+          "sort_rank": 8,
+          "display_number": 11,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.718927,
+          "position_camera_mm": {
+            "x": -144.71084594726562,
+            "y": -105.44568634033203,
+            "z": 753.0
+          },
+          "position_robot_mm": {
+            "x": 55.289,
+            "y": 260.446,
+            "z": 47.0
+          },
+          "theta_image_deg": 6.221,
+          "theta_recipe_deg": 6.221,
+          "orientation_half_turn_margin": 0.930776,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 6.221439,
+              "orientation_half_turn_margin": 0.930776
+            }
+          }
+        },
+        {
+          "sort_rank": 9,
+          "display_number": 1,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.80604,
+          "position_camera_mm": {
+            "x": -11.595279693603516,
+            "y": 80.17542266845703,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 188.405,
+            "y": 74.825,
+            "z": 23.0
+          },
+          "theta_image_deg": -1.029,
+          "theta_recipe_deg": -1.029,
+          "orientation_half_turn_margin": 0.772442,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 358.970536,
+              "orientation_half_turn_margin": 0.772442
+            }
+          }
+        },
+        {
+          "sort_rank": 10,
+          "display_number": 3,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.795021,
+          "position_camera_mm": {
+            "x": 163.87477111816406,
+            "y": -99.14686584472656,
+            "z": 774.0
+          },
+          "position_robot_mm": {
+            "x": 363.875,
+            "y": 254.147,
+            "z": 26.0
+          },
+          "theta_image_deg": -0.739,
+          "theta_recipe_deg": -0.739,
+          "orientation_half_turn_margin": 0.789328,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 359.260852,
+              "orientation_half_turn_margin": 0.789328
+            }
+          }
+        },
+        {
+          "sort_rank": 11,
+          "display_number": 5,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.778329,
+          "position_camera_mm": {
+            "x": 177.6319580078125,
+            "y": 76.474609375,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 377.632,
+            "y": 78.525,
+            "z": 23.0
+          },
+          "theta_image_deg": -5.478,
+          "theta_recipe_deg": -5.478,
+          "orientation_half_turn_margin": 0.625359,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 354.521814,
+              "orientation_half_turn_margin": 0.625359
+            }
+          }
+        },
+        {
+          "sort_rank": 12,
+          "display_number": 7,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.763601,
+          "position_camera_mm": {
+            "x": -73.65054321289062,
+            "y": 77.84288024902344,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 126.349,
+            "y": 77.157,
+            "z": 23.0
+          },
+          "theta_image_deg": -1.289,
+          "theta_recipe_deg": -1.289,
+          "orientation_half_turn_margin": 0.898415,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 358.71085,
+              "orientation_half_turn_margin": 0.898415
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "frame_mode": "frozen_capture",
+      "capture_id": "20260907_100538_183179",
+      "recipe_id": "宽草",
+      "scene_config_id": "blue-bin",
+      "max_results": 20,
+      "min_score": 0.3,
+      "min_margin": 0.005
+    },
+    "archive": {
+      "count": 4,
+      "accepted_count": 4,
+      "method": "accelerated_layout_free_outline_fusion",
+      "first_by_limit": [
+        {
+          "max_results": 20,
+          "display_number": 1,
+          "accepted": true,
+          "score": 0.653415,
+          "position_camera_mm": {
+            "x": -152.85202026367188,
+            "y": 119.89788055419922,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 47.148,
+            "y": 35.102,
+            "z": 23.0
+          }
+        },
+        {
+          "max_results": 10,
+          "display_number": 1,
+          "accepted": true,
+          "score": 0.653415,
+          "position_camera_mm": {
+            "x": -152.85202026367188,
+            "y": 119.89788055419922,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 47.148,
+            "y": 35.102,
+            "z": 23.0
+          }
+        },
+        {
+          "max_results": 1,
+          "display_number": 1,
+          "accepted": true,
+          "score": 0.653415,
+          "position_camera_mm": {
+            "x": -152.85202026367188,
+            "y": 119.89788055419922,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 47.148,
+            "y": 35.102,
+            "z": 23.0
+          }
+        }
+      ]
+    },
+    "replay_without_fastsam": {
+      "height_range_mm": {
+        "max": 50.0,
+        "min": 8.0
+      },
+      "count": 9,
+      "accepted_count": 6,
+      "method": "layout_free_outline_fusion",
+      "batch_reason": "accepted_anchors_conflict_with_luminance_modes",
+      "detections": [
+        {
+          "sort_rank": 1,
+          "display_number": 7,
+          "accepted": false,
+          "reject_reasons": [
+            "physical_size_out_of_recipe_range"
+          ],
+          "side": "unknown",
+          "best_side": "front",
+          "score": 0.333989,
+          "position_camera_mm": {
+            "x": 218.28048706054688,
+            "y": -183.0089874267578,
+            "z": 706.0
+          },
+          "position_robot_mm": {
+            "x": 418.28,
+            "y": 338.009,
+            "z": 94.0
+          },
+          "theta_image_deg": 112.384,
+          "theta_recipe_deg": 112.384,
+          "orientation_half_turn_margin": 0.016386,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 112.383789,
+              "orientation_half_turn_margin": 0.016386
+            }
+          }
+        },
+        {
+          "sort_rank": 2,
+          "display_number": 8,
+          "accepted": false,
+          "reject_reasons": [
+            "absolute_match_below_threshold",
+            "physical_size_out_of_recipe_range"
+          ],
+          "side": "unknown",
+          "best_side": "back",
+          "score": 0.250974,
+          "position_camera_mm": {
+            "x": 74.85143280029297,
+            "y": -180.2571563720703,
+            "z": 719.0
+          },
+          "position_robot_mm": {
+            "x": 274.851,
+            "y": 335.257,
+            "z": 81.0
+          },
+          "theta_image_deg": -100.937,
+          "theta_recipe_deg": -100.937,
+          "orientation_half_turn_margin": 0.105241,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 259.062544,
+              "orientation_half_turn_margin": 0.105241
+            }
+          }
+        },
+        {
+          "sort_rank": 3,
+          "display_number": 9,
+          "accepted": false,
+          "reject_reasons": [
+            "absolute_match_below_threshold",
+            "physical_size_out_of_recipe_range"
+          ],
+          "side": "unknown",
+          "best_side": "back",
+          "score": 0.241665,
+          "position_camera_mm": {
+            "x": -58.46834945678711,
+            "y": -175.91168212890625,
+            "z": 732.0
+          },
+          "position_robot_mm": {
+            "x": 141.532,
+            "y": 330.912,
+            "z": 68.0
+          },
+          "theta_image_deg": 61.679,
+          "theta_recipe_deg": 61.679,
+          "orientation_half_turn_margin": 0.212768,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 61.67913999999996,
+              "orientation_half_turn_margin": 0.212768
+            }
+          }
+        },
+        {
+          "sort_rank": 4,
+          "display_number": 1,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.709308,
+          "position_camera_mm": {
+            "x": -159.21627807617188,
+            "y": -76.765869140625,
+            "z": 776.0
+          },
+          "position_robot_mm": {
+            "x": 40.784,
+            "y": 231.766,
+            "z": 24.0
+          },
+          "theta_image_deg": 0.629,
+          "theta_recipe_deg": 0.629,
+          "orientation_half_turn_margin": 0.58332,
+          "orientation_pose_source": "rgbd_visible_core",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 358.976088,
+              "orientation_half_turn_margin": 0.117999
+            }
+          }
+        },
+        {
+          "sort_rank": 5,
+          "display_number": 2,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.696322,
+          "position_camera_mm": {
+            "x": -98.58709716796875,
+            "y": 17.0266170501709,
+            "z": 779.0
+          },
+          "position_robot_mm": {
+            "x": 101.413,
+            "y": 137.973,
+            "z": 21.0
+          },
+          "theta_image_deg": 4.629,
+          "theta_recipe_deg": 4.629,
+          "orientation_half_turn_margin": 0.466285,
+          "orientation_pose_source": "rgbd_visible_core",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 4.629429,
+              "orientation_half_turn_margin": 0.466285
+            }
+          }
+        },
+        {
+          "sort_rank": 6,
+          "display_number": 3,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "back",
+          "best_side": "back",
+          "score": 0.662935,
+          "position_camera_mm": {
+            "x": -152.85202026367188,
+            "y": 119.89788055419922,
+            "z": 777.0
+          },
+          "position_robot_mm": {
+            "x": 47.148,
+            "y": 35.102,
+            "z": 23.0
+          },
+          "theta_image_deg": -169.405,
+          "theta_recipe_deg": -169.405,
+          "orientation_half_turn_margin": 0.603977,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "back": {
+              "angle_image_deg": 190.594981,
+              "orientation_half_turn_margin": 0.603977
+            }
+          }
+        },
+        {
+          "sort_rank": 7,
+          "display_number": 4,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.647214,
+          "position_camera_mm": {
+            "x": -158.8409881591797,
+            "y": 25.68465805053711,
+            "z": 773.0
+          },
+          "position_robot_mm": {
+            "x": 41.159,
+            "y": 129.315,
+            "z": 27.0
+          },
+          "theta_image_deg": 0.188,
+          "theta_recipe_deg": 0.188,
+          "orientation_half_turn_margin": 0.724182,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 0.188185,
+              "orientation_half_turn_margin": 0.724182
+            }
+          }
+        },
+        {
+          "sort_rank": 8,
+          "display_number": 5,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.62365,
+          "position_camera_mm": {
+            "x": -142.4619140625,
+            "y": -150.45623779296875,
+            "z": 790.0
+          },
+          "position_robot_mm": {
+            "x": 57.538,
+            "y": 305.456,
+            "z": 10.0
+          },
+          "theta_image_deg": -100.731,
+          "theta_recipe_deg": -100.731,
+          "orientation_half_turn_margin": 0.737631,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 259.268801,
+              "orientation_half_turn_margin": 0.737631
+            }
+          }
+        },
+        {
+          "sort_rank": 9,
+          "display_number": 6,
+          "accepted": true,
+          "reject_reasons": [],
+          "side": "front",
+          "best_side": "front",
+          "score": 0.501835,
+          "position_camera_mm": {
+            "x": 77.43587493896484,
+            "y": 118.02349853515625,
+            "z": 792.0
+          },
+          "position_robot_mm": {
+            "x": 277.436,
+            "y": 36.977,
+            "z": 8.0
+          },
+          "theta_image_deg": -0.194,
+          "theta_recipe_deg": -0.194,
+          "orientation_half_turn_margin": 0.431963,
+          "orientation_pose_source": "complete_outline",
+          "orientation_best_effort": false,
+          "scores_by_side": {
+            "front": {
+              "angle_image_deg": 359.806319,
+              "orientation_half_turn_margin": 0.431963
+            }
+          }
+        }
+      ]
+    }
+  }
+]

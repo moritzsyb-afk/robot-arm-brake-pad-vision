@@ -1,0 +1,9 @@
+.venv/
+.runtime/
+备份/
+__pycache__/
+*.py[cod]
+.DS_Store
+part_pose_rgbd/data/
+part_pose_rgbd/models/
+Mac工位/

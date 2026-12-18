@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/captures/
+data/recipes/
+data/.trash/
+data/scene_configs/
+data/background_depth.npy
+data/scene.json
